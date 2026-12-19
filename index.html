@@ -115,13 +115,40 @@
 
     .trick-zone {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: min(340px, 72vw); height: min(220px, 34vh); pointer-events: none; z-index: 14;
+      width: min(360px, 76vw); height: min(230px, 36vh); pointer-events: none; z-index: 14;
     }
-    .trick-card { position: absolute; pointer-events: none; }
+    .trick-card {
+      position: absolute; pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+    }
     .trick-card[data-pos="0"] { bottom: 0; left: 50%; transform: translateX(-50%) rotate(-2deg); }
     .trick-card[data-pos="1"] { left: 4%; top: 50%; transform: translateY(-50%) rotate(-10deg); }
     .trick-card[data-pos="2"] { top: 0; left: 50%; transform: translateX(-50%) rotate(3deg); }
     .trick-card[data-pos="3"] { right: 4%; top: 50%; transform: translateY(-50%) rotate(10deg); }
+
+    .trick-card.fly-pos-0 { transform: translate(-50%, 240px) scale(0.45) rotate(0deg) !important; opacity: 0; }
+    .trick-card.fly-pos-1 { transform: translate(-340px, -50%) scale(0.45) rotate(-18deg) !important; opacity: 0; }
+    .trick-card.fly-pos-2 { transform: translate(-50%, -240px) scale(0.45) rotate(0deg) !important; opacity: 0; }
+    .trick-card.fly-pos-3 { transform: translate(340px, -50%) scale(0.45) rotate(18deg) !important; opacity: 0; }
+
+    /* Deal Animation Overlay */
+    .deal-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 35;
+      display: none; align-items: center; justify-content: center;
+    }
+    .deal-layer.open { display: flex; }
+    .deal-card-back {
+      position: absolute; width: 62px; height: 92px; border-radius: 10px;
+      background: linear-gradient(135deg, #7c2d12, #1e1b4b);
+      border: 2px solid var(--gold); box-shadow: 0 10px 24px rgba(0,0,0,0.65);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+    }
+    .deal-skip-bar {
+      position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+      pointer-events: auto; display: flex; gap: 10px; align-items: center;
+      background: rgba(8,15,13,0.92); border: 1px solid var(--gold);
+      padding: 8px 14px; border-radius: 999px;
+    }
 
     .card {
       width: clamp(68px, 8.6vw, 100px); height: clamp(98px, 12.6vw, 144px);
@@ -156,19 +183,32 @@
     .royal-suit { font-size: clamp(0.9rem, 1.3vw, 1.22rem); line-height: 1; margin-top: 2px; }
     .pip-suit { font-size: clamp(1.85rem, 3.1vw, 2.8rem); }
 
-    .hand-dock { position: relative; height: clamp(124px, 18vh, 174px); display: flex; align-items: flex-end; justify-content: center; z-index: 22; }
-    .hand-fan { position: relative; width: 100%; max-width: 880px; height: 100%; display: flex; justify-content: center; align-items: flex-end; }
-    .hand-card { position: absolute; bottom: 0; transform-origin: 50% 120%; cursor: pointer; pointer-events: auto; }
-    .hand-card.playable { box-shadow: 0 14px 30px rgba(0,0,0,0.62), 0 0 0 2.5px var(--gold); }
-    .hand-card.playable:hover { transform: translateY(-28px) scale(1.09) !important; z-index: 60 !important; }
-    .hand-card.locked { filter: brightness(0.68) saturate(0.8); cursor: default; }
+    .hand-dock { position: relative; height: clamp(132px, 19vh, 182px); display: flex; align-items: flex-end; justify-content: center; z-index: 22; }
+    .hand-fan {
+      position: relative; width: 100%; max-width: 920px; height: 100%;
+      display: flex; justify-content: center; align-items: flex-end;
+      touch-action: manipulation;
+    }
+    .hand-card {
+      position: absolute; bottom: 0; transform-origin: 50% 100%;
+      cursor: pointer; pointer-events: auto; touch-action: manipulation;
+    }
+    .hand-card.playable {
+      box-shadow: 0 14px 30px rgba(0,0,0,0.62), 0 0 0 2.5px var(--gold);
+    }
+    .hand-card.playable:hover,
+    .hand-card.playable:focus-visible {
+      transform: var(--fan-transform) translateY(-26px) scale(1.08) !important;
+      z-index: 120 !important;
+    }
+    .hand-card.locked { filter: brightness(0.72) saturate(0.85); cursor: pointer; }
 
     body[data-device="mobile"] .seat { min-width: 98px; padding: 5px 8px; font-size: 0.72rem; }
     body[data-device="mobile"] .seat-meta { font-size: 0.64rem; gap: 4px; }
     body[data-device="mobile"] .card { width: 62px; height: 92px; }
 
     .call-bar {
-      position: fixed; left: 50%; bottom: 176px; transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: 184px; transform: translateX(-50%);
       background: rgba(9, 16, 14, 0.96); border: 1.5px solid var(--gold);
       backdrop-filter: blur(18px); border-radius: 18px; padding: 12px 16px;
       box-shadow: 0 22px 55px rgba(0,0,0,0.82); z-index: 40;
@@ -276,6 +316,12 @@
         <div class="seat pos-2" id="seat-2"><div class="seat-timer"></div></div>
         <div class="seat pos-3" id="seat-3"><div class="seat-timer"></div></div>
         <div class="trick-zone" id="trickZone"></div>
+        <div class="deal-layer" id="dealLayer">
+          <div class="deal-skip-bar">
+            <span id="dealStatusText" style="font-size:0.82rem;color:var(--gold);font-weight:700;">Dealing cards...</span>
+            <button type="button" class="gold" id="btnSkipDeal">Skip Animation ⏭</button>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -307,7 +353,7 @@
         <button type="button" class="mode-card" id="modePlayAI">
           <div class="mode-icon">🤖</div>
           <div class="mode-title">1. Play with AI</div>
-          <div class="mode-desc">Simultaneous 30s calling & 7s auto-AI card turns vs Medium AI bots.</div>
+          <div class="mode-desc">Simultaneous 30s calling & 10s auto-AI card turns vs Medium AI bots.</div>
         </button>
         <button type="button" class="mode-card" id="modeCreateFriend">
           <div class="mode-icon">👑</div>
@@ -417,8 +463,8 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const SESSION_KEY = "cb_royal_session_v5";
-    const LOCAL_STATE_KEY = "cb_royal_local_state_v5";
+    const SESSION_KEY = "cb_royal_session_v6";
+    const LOCAL_STATE_KEY = "cb_royal_local_state_v6";
 
     const SUITS = ["S", "H", "D", "C"];
     const SUIT_SYMBOLS = { S: "♠", H: "♥", D: "♦", C: "♣" };
@@ -428,7 +474,7 @@
     const RANDOM_NAMES = ["Aryan", "Rafi", "Nabil", "Zara", "Tanim", "Mehedi", "Siam", "Rhea", "Kabir", "Nadia", "Fahim", "Tisha"];
     const TARGET_POINTS = 25;
     const CALL_SECONDS = 30;
-    const PLAY_SECONDS = 7;
+    const PLAY_SECONDS = 10;
 
     function detectDevice() {
       const isMobile = window.matchMedia("(max-width: 768px)").matches || window.matchMedia("(pointer: coarse)").matches;
@@ -446,7 +492,7 @@
       console.error("Firebase init error:", e);
     }
 
-    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v5") : null;
+    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v6") : null;
     const discoveredLanRooms = new Map();
     if (lanChannel) {
       lanChannel.onmessage = (ev) => {
@@ -467,9 +513,12 @@
     let roundAdvanceTimer = null;
     let trickResolveTimer = null;
     let botActTimer = null;
+    let dealTimers = [];
     let isSyncing = false;
     let pendingSync = false;
     let biddingFinalizeGuard = false;
+    let isDealingAnim = false;
+    let flyingTrickWinner = null;
     let confettiRaf = null;
 
     function pickRandomNames(n = 4) {
@@ -508,7 +557,64 @@
       clearTimeout(roundAdvanceTimer);
       clearTimeout(trickResolveTimer);
       clearTimeout(botActTimer);
+      dealTimers.forEach(clearTimeout);
+      dealTimers = [];
     }
+
+    function stopDealAnimation() {
+      isDealingAnim = false;
+      dealTimers.forEach(clearTimeout);
+      dealTimers = [];
+      const layer = $("dealLayer");
+      if (!layer) return;
+      layer.classList.remove("open");
+      layer.querySelectorAll(".deal-card-back").forEach((el) => el.remove());
+      renderAll();
+    }
+
+    function playDealAnimation(roundNum) {
+      stopDealAnimation();
+      isDealingAnim = true;
+      const layer = $("dealLayer");
+      $("dealStatusText").textContent = `Dealing Round ${roundNum}...`;
+      layer.classList.add("open");
+
+      const targets = [
+        "translate(0px, 210px) scale(0.75)",
+        "translate(-260px, 0px) scale(0.75)",
+        "translate(0px, -210px) scale(0.75)",
+        "translate(260px, 0px) scale(0.75)"
+      ];
+
+      for (let i = 0; i < 16; i++) {
+        const seat = i % 4;
+        const pos = relPos(seat);
+        const t1 = setTimeout(() => {
+          if (!isDealingAnim) return;
+          const card = document.createElement("div");
+          card.className = "deal-card-back";
+          card.style.transform = "translate(0,0) scale(0.9)";
+          card.style.opacity = "1";
+          layer.appendChild(card);
+          playTone(360 + (i % 4) * 45, 0.04, "sine");
+          requestAnimationFrame(() => {
+            card.style.transform = targets[pos];
+            card.style.opacity = "0";
+          });
+          const t2 = setTimeout(() => card.remove(), 380);
+          dealTimers.push(t2);
+        }, i * 65);
+        dealTimers.push(t1);
+      }
+
+      const doneTimer = setTimeout(() => stopDealAnimation(), 1450);
+      dealTimers.push(doneTimer);
+    }
+
+    $("btnSkipDeal").addEventListener("click", () => {
+      stopDealAnimation();
+      showToast("Deal animation skipped");
+    });
 
     function saveSession(mode = "hub") {
       try {
@@ -687,7 +793,7 @@
         state.trickInProgress = false;
         state.currentTurn = state.leadPlayer;
         state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
-        showToast("All calls locked! Playing starts.");
+        showToast("All calls locked! 10s card turns started.");
         syncState();
         startTurnTimerFromDeadline(state.turnDeadline);
         maybeBotAct();
@@ -710,7 +816,7 @@
         const leftMs = Math.max(0, turnDeadline - Date.now());
         const label = state.phase === "bidding" ? "Call" : "Turn";
         $("timerPill").textContent = `${label}: ${(leftMs / 1000).toFixed(1)}s`;
-        $("timerPill").classList.toggle("timer-urgent", leftMs < 4000);
+        $("timerPill").classList.toggle("timer-urgent", leftMs < 3500);
         document.documentElement.style.setProperty("--timer-pct", `${(leftMs / (totalSec * 1000)) * 100}%`);
 
         if (leftMs <= 0 && isHost && !state.trickInProgress) {
@@ -723,7 +829,7 @@
             const cur = state.players[curIdx];
             if (cur) {
               clearInterval(turnInterval);
-              showToast(`7s up! Auto-AI played for ${cur.name}`);
+              showToast(`10s up! Auto-AI played for ${cur.name}`);
               handlePlayCard(curIdx, chooseMediumBotCard(curIdx));
             }
           }
@@ -762,6 +868,7 @@
         const wrap = document.createElement("div");
         wrap.className = "trick-card";
         wrap.dataset.pos = relPos(tc.seat);
+        if (flyingTrickWinner !== null) wrap.classList.add(`fly-pos-${relPos(flyingTrickWinner)}`);
         wrap.appendChild(renderCardEl(tc.card));
         tz.appendChild(wrap);
       });
@@ -777,23 +884,32 @@
         const playable = isCardPlayable(mySeat, card);
         const cls = playable ? "playable" : (state.phase === "playing" && state.currentTurn === mySeat ? "locked" : "");
         const el = renderCardEl(card, `hand-card ${cls}`);
+        el.tabIndex = 0;
         const mid = (n - 1) / 2;
         const offset = i - mid;
-        const angle = offset * (isMobile ? 2.0 : 2.5);
-        const spread = Math.min(isMobile ? 30 : 52, (isMobile ? 340 : 620) / Math.max(n, 1));
-        el.style.transform = `translateX(${offset * spread}px) translateY(${Math.abs(offset) * 2.2}px) rotate(${angle}deg)`;
+        const angle = offset * (isMobile ? 2.0 : 2.3);
+        const spread = Math.min(isMobile ? 32 : 58, (isMobile ? 350 : 720) / Math.max(n, 1));
+        const baseTransform = `translateX(${offset * spread}px) translateY(${Math.abs(offset) * 2.0}px) rotate(${angle}deg)`;
+        el.style.setProperty("--fan-transform", baseTransform);
+        el.style.transform = baseTransform;
         el.style.zIndex = String(i + 1);
-        el.addEventListener("click", () => {
+
+        const triggerPlay = () => {
+          if (isDealingAnim) stopDealAnimation();
           if (state.phase !== "playing") return showToast("Wait for bidding to finish");
           if (state.currentTurn !== mySeat) return showToast("Not your turn yet");
           if (!playable) return showToast(`Follow suit ${SUIT_SYMBOLS[state.trickCards[0]?.card.suit]}`);
           handlePlayCard(mySeat, card);
+        };
+        el.addEventListener("click", triggerPlay);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); triggerPlay(); }
         });
         fan.appendChild(el);
       });
 
       const callBar = $("callBar");
-      if (state.phase === "bidding" && me.call < 0) {
+      if (state.phase === "bidding" && me.call < 0 && !isDealingAnim) {
         callBar.classList.add("open");
         const calledCount = state.players.filter((p) => p.call >= 0).length;
         $("callStatusText").textContent = `Simultaneous Calling (${calledCount}/4 called) — Max 30s`;
@@ -905,11 +1021,13 @@
       });
       state.trickCards = [];
       state.trickInProgress = false;
+      flyingTrickWinner = null;
       state.phase = "bidding";
       state.leadPlayer = (state.round - 1) % 4;
       state.currentTurn = state.leadPlayer;
       state.turnDeadline = Date.now() + CALL_SECONDS * 1000;
       syncState();
+      playDealAnimation(state.round);
       startTurnTimerFromDeadline(state.turnDeadline);
       showToast(`Round ${state.round} — Calling started (30s)!`);
       maybeBotAct();
@@ -977,7 +1095,7 @@
         state.trickInProgress = true;
         clearInterval(turnInterval);
         syncState();
-        trickResolveTimer = setTimeout(resolveTrick, 800);
+        trickResolveTimer = setTimeout(resolveTrick, 520);
       } else {
         state.currentTurn = (seatIdx + 1) % 4;
         state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
@@ -991,21 +1109,28 @@
       const leadSuit = state.trickCards[0].card.suit;
       let winner = state.trickCards[0];
       for (const tc of state.trickCards) if (cardPower(tc.card, leadSuit) > cardPower(winner.card, leadSuit)) winner = tc;
-      state.players[winner.seat].tricks += 1;
-      state.trickCards = [];
-      state.trickInProgress = false;
-      state.leadPlayer = winner.seat;
-      state.currentTurn = winner.seat;
-      state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
-      showToast(`${state.players[winner.seat].name} wins the trick`);
 
-      if (!state.players.some((p) => (p.hand || []).length > 0)) {
-        finishRound();
-      } else {
-        syncState();
-        startTurnTimerFromDeadline(state.turnDeadline);
-        maybeBotAct();
-      }
+      flyingTrickWinner = winner.seat;
+      renderAll();
+      showToast(`${state.players[winner.seat].name} collects the trick!`);
+
+      trickResolveTimer = setTimeout(() => {
+        flyingTrickWinner = null;
+        state.players[winner.seat].tricks += 1;
+        state.trickCards = [];
+        state.trickInProgress = false;
+        state.leadPlayer = winner.seat;
+        state.currentTurn = winner.seat;
+        state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
+
+        if (!state.players.some((p) => (p.hand || []).length > 0)) {
+          finishRound();
+        } else {
+          syncState();
+          startTurnTimerFromDeadline(state.turnDeadline);
+          maybeBotAct();
+        }
+      }, 540);
     }
 
     function finishRound() {
@@ -1060,14 +1185,14 @@
           });
           if (state.players.every((pl) => pl.call >= 0)) finalizeSimultaneousCalls();
           else syncState();
-        }, 650);
+        }, 900);
         return;
       }
       const cur = state.players[state.currentTurn];
       if (!cur || !cur.isBot) return;
       botActTimer = setTimeout(() => {
         if (state.phase === "playing") handlePlayCard(state.currentTurn, chooseMediumBotCard(state.currentTurn));
-      }, 480);
+      }, 520);
     }
 
     function flushSync() {
@@ -1104,11 +1229,13 @@
         if (!snap.exists()) return;
         const incoming = normalizeState(snap.val());
         if (isSyncing && incoming.updatedAt < state.updatedAt) return;
+        const roundChanged = incoming.round !== state.round && incoming.phase === "bidding";
         state = incoming;
         saveSession("room");
         if (state.phase === "playing" || state.phase === "bidding") openModal(null);
         else if (state.phase === "lobby") openModal("lobbyModal");
         else if (state.phase === "game_over") openWinnerModal();
+        if (roundChanged) playDealAnimation(state.round);
         startTurnTimerFromDeadline(state.turnDeadline);
         renderAll();
         if (isHost && !state.trickInProgress) {
