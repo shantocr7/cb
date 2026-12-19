@@ -256,7 +256,7 @@
         <div class="brand-title">CALL BRIDGE ROYAL</div>
         <span class="pill" id="roundPill">Round 1</span>
         <span class="pill" id="targetPill">Target: 25 pts</span>
-        <span class="pill" id="timerPill">Turn: 30.0s</span>
+        <span class="pill" id="timerPill">Call: 30.0s</span>
         <span class="pill" id="syncPill">Mode Hub</span>
       </div>
       <div class="hud-actions">
@@ -417,8 +417,8 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const SESSION_KEY = "cb_royal_session_v4";
-    const LOCAL_STATE_KEY = "cb_royal_local_state_v4";
+    const SESSION_KEY = "cb_royal_session_v5";
+    const LOCAL_STATE_KEY = "cb_royal_local_state_v5";
 
     const SUITS = ["S", "H", "D", "C"];
     const SUIT_SYMBOLS = { S: "♠", H: "♥", D: "♦", C: "♣" };
@@ -446,7 +446,7 @@
       console.error("Firebase init error:", e);
     }
 
-    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v4") : null;
+    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v5") : null;
     const discoveredLanRooms = new Map();
     if (lanChannel) {
       lanChannel.onmessage = (ev) => {
@@ -469,6 +469,7 @@
     let botActTimer = null;
     let isSyncing = false;
     let pendingSync = false;
+    let biddingFinalizeGuard = false;
     let confettiRaf = null;
 
     function pickRandomNames(n = 4) {
@@ -675,16 +676,24 @@
     }
 
     function finalizeSimultaneousCalls() {
-      state.players.forEach((p) => {
-        if (p.call < 0) p.call = chooseMediumBotCall(p.hand);
-      });
-      state.phase = "playing";
-      state.currentTurn = state.leadPlayer;
-      state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
-      showToast("All calls locked! Playing starts.");
-      syncState();
-      startTurnTimerFromDeadline(state.turnDeadline);
-      maybeBotAct();
+      if (!isHost || biddingFinalizeGuard) return;
+      biddingFinalizeGuard = true;
+      try {
+        state.players.forEach((p) => {
+          if (p.call < 0) p.call = chooseMediumBotCall(p.hand);
+        });
+        state.phase = "playing";
+        state.trickCards = [];
+        state.trickInProgress = false;
+        state.currentTurn = state.leadPlayer;
+        state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
+        showToast("All calls locked! Playing starts.");
+        syncState();
+        startTurnTimerFromDeadline(state.turnDeadline);
+        maybeBotAct();
+      } finally {
+        setTimeout(() => { biddingFinalizeGuard = false; }, 400);
+      }
     }
 
     function startTurnTimerFromDeadline(deadline) {
@@ -696,28 +705,33 @@
       }
       const totalSec = state.phase === "bidding" ? CALL_SECONDS : PLAY_SECONDS;
       turnDeadline = deadline || (Date.now() + totalSec * 1000);
-      turnInterval = setInterval(() => {
+
+      const tick = () => {
         const leftMs = Math.max(0, turnDeadline - Date.now());
         const label = state.phase === "bidding" ? "Call" : "Turn";
         $("timerPill").textContent = `${label}: ${(leftMs / 1000).toFixed(1)}s`;
         $("timerPill").classList.toggle("timer-urgent", leftMs < 4000);
         document.documentElement.style.setProperty("--timer-pct", `${(leftMs / (totalSec * 1000)) * 100}%`);
 
-        if (leftMs <= 0 && isHost && !state.trickInProgress && !isSyncing) {
-          clearInterval(turnInterval);
+        if (leftMs <= 0 && isHost && !state.trickInProgress) {
           if (state.phase === "bidding") {
-            showToast("30s up! Auto-AI filled remaining calls");
+            showToast("30s up! Locking calls...");
             finalizeSimultaneousCalls();
-          } else if (state.phase === "playing") {
+            turnDeadline = Date.now() + 1500;
+          } else if (state.phase === "playing" && !isSyncing) {
             const curIdx = state.currentTurn;
             const cur = state.players[curIdx];
             if (cur) {
+              clearInterval(turnInterval);
               showToast(`7s up! Auto-AI played for ${cur.name}`);
               handlePlayCard(curIdx, chooseMediumBotCard(curIdx));
             }
           }
         }
-      }, 100);
+      };
+
+      tick();
+      turnInterval = setInterval(tick, 100);
     }
 
     function renderAll() {
@@ -770,7 +784,7 @@
         el.style.transform = `translateX(${offset * spread}px) translateY(${Math.abs(offset) * 2.2}px) rotate(${angle}deg)`;
         el.style.zIndex = String(i + 1);
         el.addEventListener("click", () => {
-          if (state.phase !== "playing") return showToast("Calling in progress — wait for all calls");
+          if (state.phase !== "playing") return showToast("Wait for bidding to finish");
           if (state.currentTurn !== mySeat) return showToast("Not your turn yet");
           if (!playable) return showToast(`Follow suit ${SUIT_SYMBOLS[state.trickCards[0]?.card.suit]}`);
           handlePlayCard(mySeat, card);
@@ -920,7 +934,7 @@
       if (!p || p.call >= 0) return;
       p.call = Number(callVal);
       playTone(580, 0.07);
-      if (state.players.every((pl) => pl.call >= 0)) {
+      if (state.players.every((pl) => pl.call >= 0) && isHost) {
         finalizeSimultaneousCalls();
         return;
       }
@@ -1097,7 +1111,13 @@
         else if (state.phase === "game_over") openWinnerModal();
         startTurnTimerFromDeadline(state.turnDeadline);
         renderAll();
-        if (isHost && !state.trickInProgress) maybeBotAct();
+        if (isHost && !state.trickInProgress) {
+          if (state.phase === "bidding" && state.players.every((pl) => pl.call >= 0)) {
+            finalizeSimultaneousCalls();
+          } else {
+            maybeBotAct();
+          }
+        }
       });
     }
 
