@@ -18,7 +18,7 @@
       --gold: #f5d37b;
       --gold-bright: #fff1bd;
       --gold-dim: rgba(245, 211, 123, 0.28);
-      --glass: rgba(8, 15, 13, 0.78);
+      --glass: rgba(8, 15, 13, 0.82);
       --text: #f8fafc;
       --muted: #a6bab3;
       --suit-s: #0b0f17;
@@ -42,7 +42,7 @@
     }
     .hud {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: linear-gradient(180deg, rgba(16,28,24,0.9), rgba(7,13,11,0.9));
+      background: linear-gradient(180deg, rgba(16,28,24,0.92), rgba(7,13,11,0.92));
       border: 1px solid var(--gold-dim); backdrop-filter: blur(16px);
       border-radius: 18px; padding: 8px 14px;
       box-shadow: 0 14px 36px rgba(0,0,0,0.55); z-index: 25; flex-wrap: wrap;
@@ -104,13 +104,13 @@
       padding: 8px 13px; border-radius: 15px; min-width: 138px; z-index: 12; overflow: hidden;
     }
     .seat.active-turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245,211,123,0.35), 0 0 28px rgba(245,211,123,0.5); }
-    .seat-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #10b981, var(--gold), #f43f5e); }
+    .seat-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #10b981, var(--gold), #f43f5e); pointer-events: none; }
     .seat.active-turn .seat-timer { width: var(--timer-pct); }
-    .seat-top { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.84rem; }
+    .seat-top { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.84rem; pointer-events: none; }
     .team-tag { font-size: 0.65rem; padding: 1px 6px; border-radius: 6px; font-weight: 800; }
     .team-tag.A { background: rgba(59,130,246,0.28); color: #93c5fd; border: 1px solid rgba(96,165,250,0.55); }
     .team-tag.B { background: rgba(244,63,94,0.28); color: #fda4af; border: 1px solid rgba(251,113,133,0.55); }
-    .seat-meta { font-size: 0.72rem; color: var(--muted); display: flex; gap: 8px; }
+    .seat-meta { font-size: 0.72rem; color: var(--muted); display: flex; gap: 8px; pointer-events: none; }
     .seat.north { top: 14px; left: 50%; transform: translateX(-50%); }
     .seat.west  { left: 16px; top: 50%; transform: translateY(-50%); }
     .seat.east  { right: 16px; top: 50%; transform: translateY(-50%); }
@@ -120,7 +120,7 @@
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: min(340px, 72vw); height: min(220px, 34vh); pointer-events: none; z-index: 14;
     }
-    .trick-card { position: absolute; }
+    .trick-card { position: absolute; pointer-events: none; }
     .trick-card[data-seat="0"] { bottom: 0; left: 50%; transform: translateX(-50%) rotate(-2deg); }
     .trick-card[data-seat="1"] { left: 4%; top: 50%; transform: translateY(-50%) rotate(-10deg); }
     .trick-card[data-seat="2"] { top: 0; left: 50%; transform: translateX(-50%) rotate(3deg); }
@@ -135,6 +135,11 @@
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 7px 8px; overflow: hidden;
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+    }
+    .card * { pointer-events: none; }
+    .card::before {
+      content: ""; position: absolute; inset: 4px; border-radius: 9px;
+      border: 1px solid rgba(184,134,45,0.32); pointer-events: none;
     }
     .card.suit-S { color: var(--suit-s); }
     .card.suit-H { color: var(--suit-h); }
@@ -184,7 +189,7 @@
     }
     .overlay.open { display: flex; }
     .modal {
-      width: min(860px, 96vw); max-height: 90vh; overflow: auto;
+      width: min(860px, 96vw); max-height: 90vh; overflow: auto; position: relative;
       background: linear-gradient(165deg, #13231d, #080f0d);
       border: 1.5px solid var(--gold); border-radius: 24px; padding: 22px;
       box-shadow: 0 34px 95px rgba(0,0,0,0.92);
@@ -240,11 +245,14 @@
       transition: opacity 0.25s ease;
     }
     .toast.show { opacity: 1; }
-    .podium { text-align: center; padding: 12px 0; }
+    .podium { text-align: center; padding: 16px 0; overflow: hidden; }
     .trophy { font-size: 3.4rem; }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 85; display: none; }
+    #confettiCanvas.open { display: block; }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
   <div class="app">
     <header class="hud">
       <div class="brand">
@@ -412,8 +420,8 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const SESSION_KEY = "cb_royal_session_v1";
-    const LOCAL_STATE_KEY = "cb_royal_local_state_v1";
+    const SESSION_KEY = "cb_royal_session_v2";
+    const LOCAL_STATE_KEY = "cb_royal_local_state_v2";
 
     const SUITS = ["S", "H", "D", "C"];
     const SUIT_SYMBOLS = { S: "♠", H: "♥", D: "♦", C: "♣" };
@@ -440,7 +448,7 @@
       console.error("Firebase init error:", e);
     }
 
-    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v1") : null;
+    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v2") : null;
     const discoveredLanRooms = new Map();
     if (lanChannel) {
       lanChannel.onmessage = (ev) => {
@@ -458,7 +466,12 @@
     let unsubscribeRoom = null;
     let turnDeadline = 0;
     let turnInterval = null;
+    let roundAdvanceTimer = null;
+    let trickResolveTimer = null;
+    let botActTimer = null;
     let isSyncing = false;
+    let pendingSync = false;
+    let confettiRaf = null;
 
     function pickRandomNames(n = 4) {
       return [...RANDOM_NAMES].sort(() => Math.random() - 0.5).slice(0, n);
@@ -467,10 +480,10 @@
     function createDefaultPlayers() {
       const names = pickRandomNames(4);
       return [
-        { id: "p0", name: names[0], isBot: false, team: "A", hand: [], call: null, tricks: 0, totalScore: 0 },
-        { id: "p1", name: `Bot ${names[1]}`, isBot: true, team: "B", hand: [], call: null, tricks: 0, totalScore: 0 },
-        { id: "p2", name: `Bot ${names[2]}`, isBot: true, team: "A", hand: [], call: null, tricks: 0, totalScore: 0 },
-        { id: "p3", name: `Bot ${names[3]}`, isBot: true, team: "B", hand: [], call: null, tricks: 0, totalScore: 0 }
+        { id: "p0", name: names[0], isBot: false, team: "A", hand: [], call: -1, tricks: 0, totalScore: 0 },
+        { id: "p1", name: `Bot ${names[1]}`, isBot: true, team: "B", hand: [], call: -1, tricks: 0, totalScore: 0 },
+        { id: "p2", name: `Bot ${names[2]}`, isBot: true, team: "A", hand: [], call: -1, tricks: 0, totalScore: 0 },
+        { id: "p3", name: `Bot ${names[3]}`, isBot: true, team: "B", hand: [], call: -1, tricks: 0, totalScore: 0 }
       ];
     }
 
@@ -490,13 +503,17 @@
       updatedAt: Date.now()
     };
 
+    function clearAllTimers() {
+      clearInterval(turnInterval);
+      clearTimeout(roundAdvanceTimer);
+      clearTimeout(trickResolveTimer);
+      clearTimeout(botActTimer);
+    }
+
     function saveSession(mode = "hub") {
       try {
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-          mode,
-          roomCode,
-          isHost,
-          mySeat,
+          mode, roomCode, isHost, mySeat,
           hostId: state.hostId,
           playerName: state.players[mySeat]?.name || "Player"
         }));
@@ -513,9 +530,49 @@
       } catch {}
     }
 
+    function stopConfetti() {
+      cancelAnimationFrame(confettiRaf);
+      $("confettiCanvas").classList.remove("open");
+    }
+
+    function launchConfetti() {
+      const canvas = $("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.classList.add("open");
+      const colors = ["#f5d37b", "#fff1bd", "#10b981", "#3b82f6", "#f43f5e"];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 6 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        vy: 2 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      const start = Date.now();
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of pieces) {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          if (p.y > canvas.height) { p.y = -20; p.x = Math.random() * canvas.width; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        if (Date.now() - start < 4500) confettiRaf = requestAnimationFrame(frame);
+        else stopConfetti();
+      }
+      frame();
+    }
+
     function openModal(id) {
       ["modeHubModal", "joinChoiceModal", "lobbyModal", "scoreModal", "winnerModal"].forEach((m) => $(m)?.classList.remove("open"));
       if (id) $(id)?.classList.add("open");
+      if (id !== "winnerModal") stopConfetti();
     }
 
     function showToast(msg) {
@@ -561,19 +618,18 @@
     }
 
     function normalizeState(raw = {}) {
-      const fallbackNames = RANDOM_NAMES;
       const rawPlayers = Array.isArray(raw.players) ? raw.players : Object.values(raw.players || {});
       const players = [0, 1, 2, 3].map((idx) => {
         const rp = rawPlayers[idx] || {};
         const handArr = Array.isArray(rp.hand) ? rp.hand : Object.values(rp.hand || {});
-        const callVal = (rp.call === undefined || rp.call === null || rp.call === "") ? null : Number(rp.call);
+        const callVal = (rp.call === undefined || rp.call === null || rp.call === "") ? -1 : Number(rp.call);
         return {
           id: rp.id || `p${idx}`,
-          name: rp.name || (idx === 0 ? fallbackNames[0] : `Bot ${fallbackNames[idx]}`),
+          name: rp.name || (idx === 0 ? RANDOM_NAMES[0] : `Bot ${RANDOM_NAMES[idx]}`),
           isBot: rp.isBot !== undefined ? Boolean(rp.isBot) : idx !== 0,
           team: rp.team === "B" ? "B" : "A",
           hand: handArr,
-          call: Number.isNaN(callVal) ? null : callVal,
+          call: Number.isNaN(callVal) ? -1 : callVal,
           tricks: Number(rp.tricks || 0),
           totalScore: Number(rp.totalScore || 0)
         };
@@ -615,7 +671,7 @@
     }
 
     function isCardPlayable(playerIdx, card) {
-      if (state.phase !== "playing" || state.currentTurn !== playerIdx) return false;
+      if (state.phase !== "playing" || state.currentTurn !== playerIdx || state.trickInProgress) return false;
       const hand = state.players[playerIdx]?.hand || [];
       if (!state.trickCards.length) return true;
       const leadSuit = state.trickCards[0].card.suit;
@@ -633,18 +689,16 @@
       turnDeadline = deadline || (Date.now() + TURN_SECONDS * 1000);
       turnInterval = setInterval(() => {
         const leftMs = Math.max(0, turnDeadline - Date.now());
-        const leftSec = (leftMs / 1000).toFixed(1);
-        const pct = (leftMs / (TURN_SECONDS * 1000)) * 100;
-        $("timerPill").textContent = `Turn: ${leftSec}s`;
+        $("timerPill").textContent = `Turn: ${(leftMs / 1000).toFixed(1)}s`;
         $("timerPill").classList.toggle("timer-urgent", leftMs < 2500);
-        document.documentElement.style.setProperty("--timer-pct", `${pct}%`);
+        document.documentElement.style.setProperty("--timer-pct", `${(leftMs / (TURN_SECONDS * 1000)) * 100}%`);
 
         if (leftMs <= 0 && isHost && !state.trickInProgress) {
           clearInterval(turnInterval);
           const curIdx = state.currentTurn;
           const cur = state.players[curIdx];
           if (!cur) return;
-          if (state.phase === "bidding" && cur.call === null) {
+          if (state.phase === "bidding" && cur.call < 0) {
             showToast(`7s up! Auto-AI called for ${cur.name}`);
             handleMakeCall(curIdx, chooseMediumBotCall(cur.hand));
           } else if (state.phase === "playing") {
@@ -667,7 +721,7 @@
         const seatEl = $(`seat-${idx}`);
         const isActive = state.currentTurn === idx && (state.phase === "bidding" || state.phase === "playing");
         seatEl.className = `seat ${seatClasses[idx]} ${isActive ? "active-turn" : ""}`;
-        const callText = p.call === null ? "—" : (p.call === 0 ? "Nil" : p.call);
+        const callText = p.call < 0 ? "—" : (p.call === 0 ? "Nil" : p.call);
         seatEl.innerHTML = `
           <div class="seat-top"><span>${p.name}</span><span class="team-tag ${p.team}">Team ${p.team}</span></div>
           <div class="seat-meta"><span>Call: ${callText}</span><span>Tricks: ${p.tricks}</span><span>Pts: ${Number(p.totalScore || 0).toFixed(1)}</span></div>
@@ -712,7 +766,7 @@
       });
 
       const callBar = $("callBar");
-      if (state.phase === "bidding" && state.currentTurn === mySeat && me.call === null) {
+      if (state.phase === "bidding" && state.currentTurn === mySeat && me.call < 0) {
         callBar.classList.add("open");
         const grid = $("callGrid");
         grid.innerHTML = "";
@@ -813,10 +867,11 @@
     }
 
     function dealRound() {
+      clearAllTimers();
       const deck = createDeck();
       state.players.forEach((p, idx) => {
         p.hand = sortHand(deck.slice(idx * 13, (idx + 1) * 13));
-        p.call = null;
+        p.call = -1;
         p.tricks = 0;
       });
       state.trickCards = [];
@@ -847,10 +902,10 @@
 
     function handleMakeCall(seatIdx, callVal) {
       const p = state.players[seatIdx];
-      if (!p || p.call !== null) return;
+      if (!p || p.call >= 0) return;
       p.call = Number(callVal);
       playTone(580, 0.07);
-      if (state.players.every((pl) => pl.call !== null)) {
+      if (state.players.every((pl) => pl.call >= 0)) {
         state.phase = "playing";
         state.currentTurn = state.leadPlayer;
         showToast("All calls locked!");
@@ -897,8 +952,9 @@
 
       if (state.trickCards.length === 4) {
         state.trickInProgress = true;
+        clearInterval(turnInterval);
         syncState();
-        setTimeout(resolveTrick, 800);
+        trickResolveTimer = setTimeout(resolveTrick, 800);
       } else {
         state.currentTurn = (seatIdx + 1) % 4;
         state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
@@ -948,7 +1004,9 @@
         state.round += 1;
         state.phase = "round_end";
         syncState();
-        setTimeout(() => { if (state.phase === "round_end" && isHost) dealRound(); }, 1200);
+        roundAdvanceTimer = setTimeout(() => {
+          if (state.phase === "round_end" && isHost) dealRound();
+        }, 1250);
       }
     }
 
@@ -964,27 +1022,40 @@
         <div class="team-box"><strong>Team B:</strong> ${teamB.toFixed(1)} pts</div>
       `;
       openModal("winnerModal");
+      launchConfetti();
     }
 
     function maybeBotAct() {
+      clearTimeout(botActTimer);
       if (!isHost || state.trickInProgress) return;
       const cur = state.players[state.currentTurn];
       if (!cur || !cur.isBot) return;
-      setTimeout(() => {
-        if (state.phase === "bidding" && cur.call === null) handleMakeCall(state.currentTurn, chooseMediumBotCall(cur.hand));
+      botActTimer = setTimeout(() => {
+        if (state.phase === "bidding" && cur.call < 0) handleMakeCall(state.currentTurn, chooseMediumBotCall(cur.hand));
         else if (state.phase === "playing") handlePlayCard(state.currentTurn, chooseMediumBotCard(state.currentTurn));
-      }, 460);
+      }, 480);
+    }
+
+    function flushSync() {
+      if (!roomCode || !db || isSyncing) return;
+      isSyncing = true;
+      pendingSync = false;
+      const payload = JSON.parse(JSON.stringify(state));
+      set(ref(db, `rooms/${roomCode}`), payload)
+        .catch(() => showToast("Firebase sync failed — check Rules"))
+        .finally(() => {
+          isSyncing = false;
+          if (pendingSync) flushSync();
+        });
     }
 
     function syncState() {
       state.updatedAt = Date.now();
       renderAll();
       saveSession(roomCode ? "room" : (state.phase === "hub" ? "hub" : "ai"));
-      if (roomCode && db && !isSyncing) {
-        isSyncing = true;
-        set(ref(db, `rooms/${roomCode}`), state)
-          .catch(() => showToast("Firebase sync failed — check Rules"))
-          .finally(() => { isSyncing = false; });
+      if (roomCode && db) {
+        if (isSyncing) pendingSync = true;
+        else flushSync();
       }
     }
 
@@ -994,7 +1065,9 @@
       roomCode = code;
       unsubscribeRoom = onValue(ref(db, `rooms/${code}`), (snap) => {
         if (!snap.exists()) return;
-        state = normalizeState(snap.val());
+        const incoming = normalizeState(snap.val());
+        if (isSyncing && incoming.updatedAt < state.updatedAt) return;
+        state = incoming;
         saveSession("room");
         if (state.phase === "playing" || state.phase === "bidding") openModal(null);
         else if (state.phase === "lobby") openModal("lobbyModal");
@@ -1024,6 +1097,7 @@
         const chosenName = $("hubNameInput").value.trim() || saved?.playerName || `Player ${mySeat + 1}`;
         remote.players[mySeat].name = chosenName;
         remote.players[mySeat].isBot = false;
+        remote.updatedAt = Date.now();
         roomCode = clean;
         await set(ref(db, `rooms/${clean}`), remote);
         subscribeRoom(clean);
@@ -1038,7 +1112,6 @@
       }
     }
 
-    // Bindings
     $("hubNameInput").value = state.players[0].name;
     setInterval(() => {
       if (roomCode && isHost && lanChannel) {
@@ -1058,7 +1131,7 @@
       roomCode = null; isHost = true; mySeat = 0;
       state.players[0].name = $("hubNameInput").value.trim() || state.players[0].name;
       state.round = 1; state.roundsHistory = [];
-      state.players.forEach((p) => { p.totalScore = 0; p.tricks = 0; p.call = null; });
+      state.players.forEach((p) => { p.totalScore = 0; p.tricks = 0; p.call = -1; });
       $("roomStatusText").textContent = "Room: Solo AI";
       openModal(null);
       dealRound();
@@ -1071,6 +1144,7 @@
       state.players[0].name = $("hubNameInput").value.trim() || state.players[0].name;
       state.players[0].isBot = false;
       state.phase = "lobby";
+      state.updatedAt = Date.now();
       roomCode = code;
       if (db) {
         try {
@@ -1097,6 +1171,7 @@
     $("btnConfirmJoinCode").addEventListener("click", () => joinRoomByCode($("joinCodeInput").value));
 
     $("btnModes").addEventListener("click", () => {
+      clearAllTimers();
       clearSession();
       if (unsubscribeRoom) unsubscribeRoom();
       roomCode = null;
@@ -1150,7 +1225,7 @@
     function resetMatch() {
       if (!isHost) return showToast("Only host can restart");
       state.round = 1; state.roundsHistory = [];
-      state.players.forEach((p) => { p.totalScore = 0; p.tricks = 0; p.call = null; });
+      state.players.forEach((p) => { p.totalScore = 0; p.tricks = 0; p.call = -1; });
       openModal(null);
       dealRound();
     }
@@ -1158,7 +1233,6 @@
     $("btnNewMatch").addEventListener("click", resetMatch);
     $("btnPlayAgain").addEventListener("click", resetMatch);
 
-    // Auto-resume on reload
     (function resumeFromReload() {
       try {
         const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
