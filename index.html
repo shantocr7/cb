@@ -21,13 +21,12 @@
       --glass: rgba(8, 15, 13, 0.78);
       --text: #f8fafc;
       --muted: #a6bab3;
-      --suit-s: #0b0f17; /* Black */
-      --suit-h: #dc2626; /* Red */
-      --suit-d: #1d6fff; /* Blue */
-      --suit-c: #059669; /* Green */
+      --suit-s: #0b0f17;
+      --suit-h: #dc2626;
+      --suit-d: #1d6fff;
+      --suit-c: #059669;
       --timer-pct: 100%;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; height: 100%; overflow: hidden;
@@ -37,20 +36,16 @@
       color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       user-select: none;
     }
-
     .app {
       display: flex; flex-direction: column; height: 100dvh; max-width: 1360px;
       margin: 0 auto; padding: 10px 14px 12px; gap: 10px; position: relative;
     }
-
-    /* HUD */
     .hud {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: linear-gradient(180deg, rgba(16,28,24,0.88), rgba(7,13,11,0.88));
+      background: linear-gradient(180deg, rgba(16,28,24,0.9), rgba(7,13,11,0.9));
       border: 1px solid var(--gold-dim); backdrop-filter: blur(16px);
       border-radius: 18px; padding: 8px 14px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,241,189,0.22);
-      z-index: 25; flex-wrap: wrap;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.55); z-index: 25; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand-title {
@@ -65,17 +60,15 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
     .pill.sync-live { border-color: rgba(16,185,129,0.55); color: #6ee7b7; background: rgba(16,185,129,0.14); }
-    .pill.timer-urgent { border-color: #f43f5e; color: #fda4af; background: rgba(244,63,94,0.2); animation: pulseUrgent 0.6s infinite alternate; }
-    @keyframes pulseUrgent { from { transform: scale(1); } to { transform: scale(1.05); } }
-
+    .pill.timer-urgent { border-color: #f43f5e; color: #fda4af; background: rgba(244,63,94,0.2); }
     .hud-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     button {
       font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;
       border: 1px solid var(--gold-dim); border-radius: 12px; padding: 7px 12px;
-      background: rgba(255,255,255,0.06); color: var(--text);
-      transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+      background: rgba(255,255,255,0.07); color: var(--text);
+      transition: transform 0.14s ease, background 0.18s ease;
     }
-    button:hover:not(:disabled) { transform: translateY(-1px); background: rgba(245,211,123,0.16); }
+    button:hover:not(:disabled) { transform: translateY(-1px); background: rgba(245,211,123,0.18); }
     button:active:not(:disabled) { transform: scale(0.96); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.gold {
@@ -85,34 +78,18 @@
     button.team-a { background: rgba(59,130,246,0.24); border-color: rgba(96,165,250,0.7); color: #bfdbfe; }
     button.team-b { background: rgba(244,63,94,0.24); border-color: rgba(251,113,133,0.7); color: #fecdd3; }
 
-    /* Sovereign Table */
     .table-wrap {
       flex: 1; position: relative; border-radius: 999px;
       padding: clamp(10px, 2vw, 24px);
-      background:
-        conic-gradient(from 45deg, #5c2412, #240c05, #7d3a1b, #1d0904, #5c2412);
-      box-shadow:
-        0 32px 85px rgba(0,0,0,0.9),
-        inset 0 2px 8px rgba(255,228,158,0.35),
-        inset 0 -10px 24px rgba(0,0,0,0.85);
+      background: conic-gradient(from 45deg, #5c2412, #240c05, #7d3a1b, #1d0904, #5c2412);
+      box-shadow: 0 32px 85px rgba(0,0,0,0.9), inset 0 2px 8px rgba(255,228,158,0.35);
       display: flex; align-items: center; justify-content: center; min-height: 0;
     }
     .felt {
       width: 100%; height: 100%; border-radius: 999px; position: relative;
-      background:
-        radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, var(--felt-2) 60%, var(--felt-3) 100%);
+      background: radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, var(--felt-2) 60%, var(--felt-3) 100%);
       border: 2.5px solid rgba(245,211,123,0.58);
-      box-shadow: inset 0 0 90px rgba(0,0,0,0.72), inset 0 0 26px rgba(245,211,123,0.12);
-      overflow: hidden;
-    }
-    .felt::before {
-      content: ""; position: absolute; inset: 14px; border-radius: 999px;
-      border: 1px dashed rgba(245,211,123,0.22); pointer-events: none;
-    }
-    .felt::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.16;
-      background-image: radial-gradient(rgba(255,255,255,0.22) 1px, transparent 0);
-      background-size: 14px 14px;
+      box-shadow: inset 0 0 90px rgba(0,0,0,0.72); overflow: hidden;
     }
     .table-watermark {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -120,23 +97,14 @@
       letter-spacing: 0.28em; color: rgba(245,211,123,0.12); pointer-events: none; white-space: nowrap;
     }
 
-    /* Seats + 7s Turn Bar */
     .seat {
       position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px;
-      background: linear-gradient(180deg, rgba(11,20,17,0.9), rgba(6,11,9,0.9));
+      background: linear-gradient(180deg, rgba(11,20,17,0.92), rgba(6,11,9,0.92));
       border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(12px);
-      padding: 8px 13px; border-radius: 15px; min-width: 138px; z-index: 12;
-      overflow: hidden; transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      padding: 8px 13px; border-radius: 15px; min-width: 138px; z-index: 12; overflow: hidden;
     }
-    .seat.active-turn {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(245,211,123,0.35), 0 0 28px rgba(245,211,123,0.5);
-    }
-    .seat-timer {
-      position: absolute; left: 0; bottom: 0; height: 3px; width: 0%;
-      background: linear-gradient(90deg, #10b981, var(--gold), #f43f5e);
-      transition: width 0.1s linear;
-    }
+    .seat.active-turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245,211,123,0.35), 0 0 28px rgba(245,211,123,0.5); }
+    .seat-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #10b981, var(--gold), #f43f5e); }
     .seat.active-turn .seat-timer { width: var(--timer-pct); }
     .seat-top { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.84rem; }
     .team-tag { font-size: 0.65rem; padding: 1px 6px; border-radius: 6px; font-weight: 800; }
@@ -148,18 +116,16 @@
     .seat.east  { right: 16px; top: 50%; transform: translateY(-50%); }
     .seat.south { bottom: 14px; left: 50%; transform: translateX(-50%); }
 
-    /* Trick Center */
     .trick-zone {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: min(340px, 72vw); height: min(220px, 34vh); pointer-events: none; z-index: 14;
     }
-    .trick-card { position: absolute; transition: transform 0.25s ease; }
+    .trick-card { position: absolute; }
     .trick-card[data-seat="0"] { bottom: 0; left: 50%; transform: translateX(-50%) rotate(-2deg); }
     .trick-card[data-seat="1"] { left: 4%; top: 50%; transform: translateY(-50%) rotate(-10deg); }
     .trick-card[data-seat="2"] { top: 0; left: 50%; transform: translateX(-50%) rotate(3deg); }
     .trick-card[data-seat="3"] { right: 4%; top: 50%; transform: translateY(-50%) rotate(10deg); }
 
-    /* 4-Color Embossed Linen Cards */
     .card {
       width: clamp(68px, 8.6vw, 100px); height: clamp(98px, 12.6vw, 144px);
       border-radius: 13px; position: relative;
@@ -169,10 +135,6 @@
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 7px 8px; overflow: hidden;
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
-    }
-    .card::before {
-      content: ""; position: absolute; inset: 4px; border-radius: 9px;
-      border: 1px solid rgba(184,134,45,0.32); pointer-events: none;
     }
     .card.suit-S { color: var(--suit-s); }
     .card.suit-H { color: var(--suit-h); }
@@ -192,32 +154,20 @@
     .royal-suit { font-size: clamp(0.9rem, 1.3vw, 1.22rem); line-height: 1; margin-top: 2px; }
     .pip-suit { font-size: clamp(1.85rem, 3.1vw, 2.8rem); }
 
-    /* Hand Fan */
-    .hand-dock {
-      position: relative; height: clamp(124px, 18vh, 174px);
-      display: flex; align-items: flex-end; justify-content: center; z-index: 22;
-    }
+    .hand-dock { position: relative; height: clamp(124px, 18vh, 174px); display: flex; align-items: flex-end; justify-content: center; z-index: 22; }
     .hand-fan { position: relative; width: 100%; max-width: 880px; height: 100%; display: flex; justify-content: center; align-items: flex-end; }
     .hand-card { position: absolute; bottom: 0; transform-origin: 50% 120%; cursor: pointer; pointer-events: auto; }
-    .hand-card.playable {
-      box-shadow: 0 14px 30px rgba(0,0,0,0.62), 0 0 0 2.5px var(--gold);
-    }
-    .hand-card.playable:hover {
-      transform: translateY(-28px) scale(1.09) !important;
-      z-index: 60 !important;
-      box-shadow: 0 24px 44px rgba(0,0,0,0.78), 0 0 26px rgba(245,211,123,0.85);
-    }
+    .hand-card.playable { box-shadow: 0 14px 30px rgba(0,0,0,0.62), 0 0 0 2.5px var(--gold); }
+    .hand-card.playable:hover { transform: translateY(-28px) scale(1.09) !important; z-index: 60 !important; }
     .hand-card.locked { filter: brightness(0.68) saturate(0.8); cursor: default; }
 
-    /* Mobile auto-adaptation */
     body[data-device="mobile"] .seat { min-width: 98px; padding: 5px 8px; font-size: 0.72rem; }
     body[data-device="mobile"] .seat-meta { font-size: 0.64rem; gap: 4px; }
     body[data-device="mobile"] .card { width: 62px; height: 92px; }
 
-    /* Floating Call Bar */
     .call-bar {
       position: fixed; left: 50%; bottom: 176px; transform: translateX(-50%);
-      background: rgba(9, 16, 14, 0.95); border: 1.5px solid var(--gold);
+      background: rgba(9, 16, 14, 0.96); border: 1.5px solid var(--gold);
       backdrop-filter: blur(18px); border-radius: 18px; padding: 12px 16px;
       box-shadow: 0 22px 55px rgba(0,0,0,0.82); z-index: 40;
       display: none; flex-direction: column; align-items: center; gap: 10px;
@@ -227,7 +177,6 @@
     .call-grid { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .call-btn { min-width: 44px; padding: 7px 10px; }
 
-    /* Overlays & Mode Hub */
     .overlay {
       position: fixed; inset: 0; background: rgba(3, 7, 6, 0.84);
       backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center;
@@ -245,7 +194,6 @@
       border-bottom: 1px solid var(--gold-dim); padding-bottom: 12px; margin-bottom: 16px;
     }
     .modal h2 { margin: 0; font-family: 'Cinzel', serif; color: var(--gold); font-size: clamp(1.1rem, 2.4vw, 1.45rem); }
-
     .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
     .mode-card {
       text-align: left; padding: 18px; border-radius: 20px;
@@ -256,9 +204,8 @@
     .mode-icon { font-size: 1.8rem; }
     .mode-title { font-family: 'Cinzel', serif; font-weight: 800; font-size: 1.05rem; color: var(--gold-bright); }
     .mode-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
-
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-    input, select {
+    input {
       background: rgba(255,255,255,0.08); border: 1px solid var(--gold-dim);
       color: var(--text); border-radius: 11px; padding: 9px 12px; font-family: inherit; font-weight: 600;
     }
@@ -275,13 +222,11 @@
     .lobby-card-top { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
     .lobby-name-row { display: flex; gap: 6px; }
     .lobby-name-row input { flex: 1; padding: 7px 10px; }
-
     .lan-room-item {
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       padding: 10px 12px; border-radius: 12px; border: 1px solid var(--gold-dim);
       background: rgba(255,255,255,0.04); margin-bottom: 8px;
     }
-
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; }
     th { color: var(--gold); }
@@ -310,11 +255,11 @@
         <span class="pill" id="syncPill">Mode Hub</span>
       </div>
       <div class="hud-actions">
-        <button id="btnModes">Modes</button>
-        <button id="btnLobby">Lobby & Teams</button>
-        <button id="btnScoreboard">Scoreboard</button>
-        <button id="btnSound">SFX: ON</button>
-        <button class="gold" id="btnNewMatch">New Match</button>
+        <button type="button" id="btnModes">Modes</button>
+        <button type="button" id="btnLobby">Lobby & Teams</button>
+        <button type="button" id="btnScoreboard">Scoreboard</button>
+        <button type="button" id="btnSound">SFX: ON</button>
+        <button type="button" class="gold" id="btnNewMatch">New Match</button>
       </div>
     </header>
 
@@ -343,7 +288,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- 1. First-Screen Mode Hub -->
   <div class="overlay open" id="modeHubModal">
     <div class="modal">
       <div class="modal-head">
@@ -352,20 +296,20 @@
       </div>
       <div class="row">
         <input id="hubNameInput" placeholder="Your Name (Editable)" style="flex:1;min-width:180px;" />
-        <button id="btnHubRandomName">🎲 Random Name</button>
+        <button type="button" id="btnHubRandomName">🎲 Random Name</button>
       </div>
       <div class="mode-grid">
-        <button class="mode-card" id="modePlayAI">
+        <button type="button" class="mode-card" id="modePlayAI">
           <div class="mode-icon">🤖</div>
           <div class="mode-title">1. Play with AI</div>
           <div class="mode-desc">Instant deal vs Medium AI bots. 7s auto-AI turn guard & 25-pt target.</div>
         </button>
-        <button class="mode-card" id="modeCreateFriend">
+        <button type="button" class="mode-card" id="modeCreateFriend">
           <div class="mode-icon">👑</div>
           <div class="mode-title">2. Create Friend Match</div>
           <div class="mode-desc">Host a private room, edit names, assign Team A / Team B, and share code.</div>
         </button>
-        <button class="mode-card" id="modeJoinFriend">
+        <button type="button" class="mode-card" id="modeJoinFriend">
           <div class="mode-icon">🌐</div>
           <div class="mode-title">3. Join Friend Match</div>
           <div class="mode-desc">Choose Local Network (same Wi-Fi/browser tab) or Join with Room Code.</div>
@@ -374,12 +318,11 @@
     </div>
   </div>
 
-  <!-- 2. Join Friend Sub-Modal (Local Network vs Code) -->
   <div class="overlay" id="joinChoiceModal">
     <div class="modal">
       <div class="modal-head">
         <h2>Join Friend Match</h2>
-        <button id="btnBackToModes">← Modes</button>
+        <button type="button" id="btnBackToModes">← Modes</button>
       </div>
       <div class="mode-grid" style="margin-bottom:16px;">
         <div class="mode-card" style="cursor:default;">
@@ -387,7 +330,7 @@
           <div class="mode-title">Join with Local Network</div>
           <div class="mode-desc">Discovers active rooms on your local network / same-origin tabs automatically.</div>
           <div id="lanRoomsList" style="margin-top:8px;"></div>
-          <button id="btnRefreshLan">Refresh Local Scan</button>
+          <button type="button" id="btnRefreshLan">Refresh Local Scan</button>
         </div>
         <div class="mode-card" style="cursor:default;">
           <div class="mode-icon">🔑</div>
@@ -395,14 +338,13 @@
           <div class="mode-desc">Enter the 6-character Firebase room code shared by your host.</div>
           <div class="row" style="margin-top:8px;">
             <input id="joinCodeInput" placeholder="e.g. CYUJCO" maxlength="6" style="text-transform:uppercase;flex:1;" />
-            <button class="gold" id="btnConfirmJoinCode">Join Room</button>
+            <button type="button" class="gold" id="btnConfirmJoinCode">Join Room</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. VIP Lobby & Team Setup -->
   <div class="overlay" id="lobbyModal">
     <div class="modal">
       <div class="modal-head">
@@ -410,10 +352,10 @@
         <span class="pill" id="roomStatusText">Room: Local</span>
       </div>
       <div class="row">
-        <button id="btnRandomizeAll">🎲 Random Names</button>
-        <button id="btnBalanceTeams">⚖️ Auto Balance Teams</button>
-        <button id="btnCopyCode">📋 Copy Code</button>
-        <button id="btnLobbyModes">Modes</button>
+        <button type="button" id="btnRandomizeAll">🎲 Random Names</button>
+        <button type="button" id="btnBalanceTeams">⚖️ Auto Balance Teams</button>
+        <button type="button" id="btnCopyCode">📋 Copy Code</button>
+        <button type="button" id="btnLobbyModes">Modes</button>
       </div>
       <div class="lobby-teams-bar">
         <div><span class="team-tag A">TEAM A</span> <strong id="lobbyTeamACount">2 Players</strong></div>
@@ -426,24 +368,22 @@
       <div class="lobby-grid" id="lobbyGrid"></div>
       <div class="row" style="margin-top:16px;justify-content:space-between;">
         <span style="font-size:0.78rem;color:var(--muted);" id="hostHint">Host controls teams and starts the match.</span>
-        <button class="gold" id="btnStartGame">▶ Start / Deal Round</button>
+        <button type="button" class="gold" id="btnStartGame">▶ Start / Deal Round</button>
       </div>
     </div>
   </div>
 
-  <!-- Scoreboard -->
   <div class="overlay" id="scoreModal">
     <div class="modal">
       <div class="modal-head">
         <h2>Scoreboard (First to 25 Pts)</h2>
-        <button id="btnCloseScore">Close</button>
+        <button type="button" id="btnCloseScore">Close</button>
       </div>
       <div class="team-summary" id="teamSummary"></div>
       <div id="scoreTableWrap"></div>
     </div>
   </div>
 
-  <!-- Winner Podium -->
   <div class="overlay" id="winnerModal">
     <div class="modal podium">
       <div class="trophy">👑</div>
@@ -451,8 +391,8 @@
       <p id="winnerSubtitle" style="color:var(--muted);"></p>
       <div id="winnerTeams" class="team-summary"></div>
       <div class="row" style="justify-content:center;margin-top:14px;">
-        <button class="gold" id="btnPlayAgain">Play Again (25 Pts)</button>
-        <button id="btnWinnerModes">Mode Hub</button>
+        <button type="button" class="gold" id="btnPlayAgain">Play Again (25 Pts)</button>
+        <button type="button" id="btnWinnerModes">Mode Hub</button>
       </div>
     </div>
   </div>
@@ -471,8 +411,9 @@
       appId: "1:430011619388:web:224fb2cd5972e93ba28b39"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    const $ = (id) => document.getElementById(id);
+    const SESSION_KEY = "cb_royal_session_v1";
+    const LOCAL_STATE_KEY = "cb_royal_local_state_v1";
 
     const SUITS = ["S", "H", "D", "C"];
     const SUIT_SYMBOLS = { S: "♠", H: "♥", D: "♦", C: "♣" };
@@ -483,16 +424,22 @@
     const TARGET_POINTS = 25;
     const TURN_SECONDS = 7;
 
-    // Auto Mobile / Desktop detection
     function detectDevice() {
       const isMobile = window.matchMedia("(max-width: 768px)").matches || window.matchMedia("(pointer: coarse)").matches;
       document.body.dataset.device = isMobile ? "mobile" : "desktop";
-      $("devicePill").textContent = isMobile ? "📱 Mobile Auto-UI" : "🖥️ Desktop Auto-UI";
+      if ($("devicePill")) $("devicePill").textContent = isMobile ? "📱 Mobile Auto-UI" : "🖥️ Desktop Auto-UI";
     }
     detectDevice();
     window.addEventListener("resize", detectDevice);
 
-    // Local Network discovery channel (same-origin / LAN tabs)
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+    } catch (e) {
+      console.error("Firebase init error:", e);
+    }
+
     const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v1") : null;
     const discoveredLanRooms = new Map();
     if (lanChannel) {
@@ -535,6 +482,7 @@
       round: 1,
       currentTurn: 0,
       leadPlayer: 0,
+      turnDeadline: 0,
       trickInProgress: false,
       trickCards: [],
       roundsHistory: [],
@@ -542,18 +490,41 @@
       updatedAt: Date.now()
     };
 
-    const $ = (id) => document.getElementById(id);
-    const openModal = (id) => {
-      ["modeHubModal", "joinChoiceModal", "lobbyModal", "scoreModal", "winnerModal"].forEach((m) => $(m).classList.remove("open"));
-      if (id) $(id).classList.add("open");
-    };
+    function saveSession(mode = "hub") {
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          mode,
+          roomCode,
+          isHost,
+          mySeat,
+          hostId: state.hostId,
+          playerName: state.players[mySeat]?.name || "Player"
+        }));
+        if (!roomCode && mode !== "hub") {
+          localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify({ state, mySeat, isHost }));
+        }
+      } catch {}
+    }
+
+    function clearSession() {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(LOCAL_STATE_KEY);
+      } catch {}
+    }
+
+    function openModal(id) {
+      ["modeHubModal", "joinChoiceModal", "lobbyModal", "scoreModal", "winnerModal"].forEach((m) => $(m)?.classList.remove("open"));
+      if (id) $(id)?.classList.add("open");
+    }
 
     function showToast(msg) {
       const el = $("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2300);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
     function playTone(freq = 520, duration = 0.08, type = "triangle") {
@@ -589,17 +560,17 @@
       });
     }
 
-    function normalizeState(raw) {
-      const basePlayers = createDefaultPlayers();
+    function normalizeState(raw = {}) {
+      const fallbackNames = RANDOM_NAMES;
       const rawPlayers = Array.isArray(raw.players) ? raw.players : Object.values(raw.players || {});
-      const players = basePlayers.map((bp, idx) => {
+      const players = [0, 1, 2, 3].map((idx) => {
         const rp = rawPlayers[idx] || {};
         const handArr = Array.isArray(rp.hand) ? rp.hand : Object.values(rp.hand || {});
         const callVal = (rp.call === undefined || rp.call === null || rp.call === "") ? null : Number(rp.call);
         return {
-          id: rp.id || bp.id,
-          name: rp.name || bp.name,
-          isBot: Boolean(rp.isBot),
+          id: rp.id || `p${idx}`,
+          name: rp.name || (idx === 0 ? fallbackNames[0] : `Bot ${fallbackNames[idx]}`),
+          isBot: rp.isBot !== undefined ? Boolean(rp.isBot) : idx !== 0,
           team: rp.team === "B" ? "B" : "A",
           hand: handArr,
           call: Number.isNaN(callVal) ? null : callVal,
@@ -615,6 +586,7 @@
         round: Number(raw.round || 1),
         currentTurn: Number(raw.currentTurn || 0),
         leadPlayer: Number(raw.leadPlayer || 0),
+        turnDeadline: Number(raw.turnDeadline || 0),
         trickInProgress: Boolean(raw.trickInProgress),
         trickCards: Array.isArray(raw.trickCards) ? raw.trickCards : Object.values(raw.trickCards || {}),
         roundsHistory: Array.isArray(raw.roundsHistory) ? raw.roundsHistory : Object.values(raw.roundsHistory || {}),
@@ -651,14 +623,14 @@
       return hasLead ? card.suit === leadSuit : true;
     }
 
-    function resetTurnTimer() {
+    function startTurnTimerFromDeadline(deadline) {
       clearInterval(turnInterval);
       if (state.phase !== "bidding" && state.phase !== "playing") {
         $("timerPill").textContent = "Turn: --";
         $("timerPill").classList.remove("timer-urgent");
         return;
       }
-      turnDeadline = Date.now() + TURN_SECONDS * 1000;
+      turnDeadline = deadline || (Date.now() + TURN_SECONDS * 1000);
       turnInterval = setInterval(() => {
         const leftMs = Math.max(0, turnDeadline - Date.now());
         const leftSec = (leftMs / 1000).toFixed(1);
@@ -686,7 +658,7 @@
     function renderAll() {
       $("roundPill").textContent = `Round ${state.round}`;
       $("targetPill").textContent = `Target: ${state.targetPoints} pts`;
-      $("syncPill").textContent = roomCode ? `Room: ${roomCode}` : "AI / Local";
+      $("syncPill").textContent = roomCode ? `Room: ${roomCode}` : (state.phase === "hub" ? "Mode Hub" : "AI / Local");
       $("syncPill").className = roomCode ? "pill sync-live" : "pill";
       $("nilToggle").checked = Boolean(state.nilRuleEnabled);
 
@@ -697,15 +669,8 @@
         seatEl.className = `seat ${seatClasses[idx]} ${isActive ? "active-turn" : ""}`;
         const callText = p.call === null ? "—" : (p.call === 0 ? "Nil" : p.call);
         seatEl.innerHTML = `
-          <div class="seat-top">
-            <span>${p.name}</span>
-            <span class="team-tag ${p.team}">Team ${p.team}</span>
-          </div>
-          <div class="seat-meta">
-            <span>Call: ${callText}</span>
-            <span>Tricks: ${p.tricks}</span>
-            <span>Pts: ${Number(p.totalScore || 0).toFixed(1)}</span>
-          </div>
+          <div class="seat-top"><span>${p.name}</span><span class="team-tag ${p.team}">Team ${p.team}</span></div>
+          <div class="seat-meta"><span>Call: ${callText}</span><span>Tricks: ${p.tricks}</span><span>Pts: ${Number(p.totalScore || 0).toFixed(1)}</span></div>
           <div class="seat-timer"></div>
         `;
       });
@@ -753,6 +718,7 @@
         grid.innerHTML = "";
         for (let c = 0; c <= 13; c++) {
           const btn = document.createElement("button");
+          btn.type = "button";
           btn.className = "call-btn";
           btn.textContent = c === 0 ? "Nil (0)" : String(c);
           btn.addEventListener("click", () => handleMakeCall(mySeat, c));
@@ -772,9 +738,7 @@
       $("lobbyTeamACount").textContent = `${aCount} Players`;
       $("lobbyTeamBCount").textContent = `${bCount} Players`;
       $("btnStartGame").disabled = !isHost;
-      $("hostHint").textContent = isHost
-        ? "Host: edit names, assign Team A/B, and start."
-        : "Waiting for Host to start.";
+      $("hostHint").textContent = isHost ? "Host: edit names, assign Team A/B, and start." : "Waiting for Host to start.";
 
       const grid = $("lobbyGrid");
       grid.innerHTML = "";
@@ -788,7 +752,7 @@
           </div>
           <div class="lobby-name-row">
             <input type="text" value="${p.name}" maxlength="18" />
-            <button class="${p.team === "A" ? "team-a" : "team-b"}">Team ${p.team}</button>
+            <button type="button" class="${p.team === "A" ? "team-a" : "team-b"}">Team ${p.team}</button>
           </div>
         `;
         const input = card.querySelector("input");
@@ -840,7 +804,7 @@
       wrap.innerHTML = active.map((r) => `
         <div class="lan-room-item">
           <div><strong>${r.code}</strong> <span style="font-size:0.75rem;color:var(--muted);">Host: ${r.hostName}</span></div>
-          <button class="gold" data-lan-code="${r.code}">Join</button>
+          <button type="button" class="gold" data-lan-code="${r.code}">Join</button>
         </div>
       `).join("");
       wrap.querySelectorAll("button[data-lan-code]").forEach((b) => {
@@ -860,8 +824,9 @@
       state.phase = "bidding";
       state.currentTurn = (state.round - 1) % 4;
       state.leadPlayer = state.currentTurn;
+      state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
       syncState();
-      resetTurnTimer();
+      startTurnTimerFromDeadline(state.turnDeadline);
       showToast(`Round ${state.round} dealt!`);
       maybeBotAct();
     }
@@ -892,8 +857,9 @@
       } else {
         state.currentTurn = (seatIdx + 1) % 4;
       }
+      state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
       syncState();
-      resetTurnTimer();
+      startTurnTimerFromDeadline(state.turnDeadline);
       maybeBotAct();
     }
 
@@ -935,8 +901,9 @@
         setTimeout(resolveTrick, 800);
       } else {
         state.currentTurn = (seatIdx + 1) % 4;
+        state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
         syncState();
-        resetTurnTimer();
+        startTurnTimerFromDeadline(state.turnDeadline);
         maybeBotAct();
       }
     }
@@ -950,13 +917,14 @@
       state.trickInProgress = false;
       state.leadPlayer = winner.seat;
       state.currentTurn = winner.seat;
+      state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
       showToast(`${state.players[winner.seat].name} wins the trick`);
 
       if (!state.players.some((p) => (p.hand || []).length > 0)) {
         finishRound();
       } else {
         syncState();
-        resetTurnTimer();
+        startTurnTimerFromDeadline(state.turnDeadline);
         maybeBotAct();
       }
     }
@@ -1011,7 +979,8 @@
     function syncState() {
       state.updatedAt = Date.now();
       renderAll();
-      if (roomCode && !isSyncing) {
+      saveSession(roomCode ? "room" : (state.phase === "hub" ? "hub" : "ai"));
+      if (roomCode && db && !isSyncing) {
         isSyncing = true;
         set(ref(db, `rooms/${roomCode}`), state)
           .catch(() => showToast("Firebase sync failed — check Rules"))
@@ -1020,14 +989,17 @@
     }
 
     function subscribeRoom(code) {
+      if (!db) return;
       if (unsubscribeRoom) unsubscribeRoom();
       roomCode = code;
       unsubscribeRoom = onValue(ref(db, `rooms/${code}`), (snap) => {
         if (!snap.exists()) return;
         state = normalizeState(snap.val());
+        saveSession("room");
         if (state.phase === "playing" || state.phase === "bidding") openModal(null);
-        if (state.phase === "game_over") openWinnerModal();
-        resetTurnTimer();
+        else if (state.phase === "lobby") openModal("lobbyModal");
+        else if (state.phase === "game_over") openWinnerModal();
+        startTurnTimerFromDeadline(state.turnDeadline);
         renderAll();
         maybeBotAct();
       });
@@ -1036,22 +1008,37 @@
     async function joinRoomByCode(code) {
       const clean = (code || "").trim().toUpperCase();
       if (!clean) return showToast("Enter a room code");
-      const snap = await get(ref(db, `rooms/${clean}`));
-      if (!snap.exists()) return showToast("Room not found");
-      const remote = normalizeState(snap.val());
-      const freeIdx = remote.players.findIndex((p) => p.isBot);
-      mySeat = freeIdx === -1 ? 1 : freeIdx;
-      isHost = false;
-      remote.players[mySeat].name = $("hubNameInput").value.trim() || `Player ${mySeat + 1}`;
-      remote.players[mySeat].isBot = false;
-      await set(ref(db, `rooms/${clean}`), remote);
-      subscribeRoom(clean);
-      $("roomStatusText").textContent = `Room: ${clean} (Seat ${mySeat + 1})`;
-      openModal("lobbyModal");
-      showToast(`Joined ${clean}!`);
+      if (!db) return showToast("Firebase not initialized");
+      try {
+        const snap = await get(ref(db, `rooms/${clean}`));
+        if (!snap.exists()) return showToast("Room not found");
+        const remote = normalizeState(snap.val());
+        const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+        let seatIdx = (saved && saved.roomCode === clean) ? Number(saved.mySeat) : -1;
+        if (seatIdx < 0 || seatIdx > 3) {
+          const freeIdx = remote.players.findIndex((p) => p.isBot);
+          seatIdx = freeIdx === -1 ? 1 : freeIdx;
+        }
+        mySeat = seatIdx;
+        isHost = false;
+        const chosenName = $("hubNameInput").value.trim() || saved?.playerName || `Player ${mySeat + 1}`;
+        remote.players[mySeat].name = chosenName;
+        remote.players[mySeat].isBot = false;
+        roomCode = clean;
+        await set(ref(db, `rooms/${clean}`), remote);
+        subscribeRoom(clean);
+        saveSession("room");
+        $("roomStatusText").textContent = `Room: ${clean} (Seat ${mySeat + 1})`;
+        if (remote.phase === "playing" || remote.phase === "bidding") openModal(null);
+        else openModal("lobbyModal");
+        showToast(`Joined ${clean}!`);
+      } catch (e) {
+        console.error(e);
+        showToast("Join failed — check Firebase Rules");
+      }
     }
 
-    // Init random name
+    // Bindings
     $("hubNameInput").value = state.players[0].name;
     setInterval(() => {
       if (roomCode && isHost && lanChannel) {
@@ -1059,11 +1046,11 @@
       }
     }, 3000);
 
-    // Hub actions
     $("btnHubRandomName").addEventListener("click", () => {
       const n = pickRandomNames(1)[0];
       $("hubNameInput").value = n;
-      state.players[0].name = n;
+      state.players[mySeat].name = n;
+      renderAll();
     });
 
     $("modePlayAI").addEventListener("click", () => {
@@ -1084,8 +1071,17 @@
       state.players[0].name = $("hubNameInput").value.trim() || state.players[0].name;
       state.players[0].isBot = false;
       state.phase = "lobby";
-      await set(ref(db, `rooms/${code}`), state);
-      subscribeRoom(code);
+      roomCode = code;
+      if (db) {
+        try {
+          await set(ref(db, `rooms/${code}`), state);
+          subscribeRoom(code);
+        } catch (e) {
+          console.error(e);
+          showToast("Room sync error — check Firebase Rules");
+        }
+      }
+      saveSession("room");
       $("roomStatusText").textContent = `Room: ${code} (Host)`;
       openModal("lobbyModal");
       showToast(`Room ${code} created!`);
@@ -1100,7 +1096,12 @@
     $("btnRefreshLan").addEventListener("click", renderLanRooms);
     $("btnConfirmJoinCode").addEventListener("click", () => joinRoomByCode($("joinCodeInput").value));
 
-    $("btnModes").addEventListener("click", () => openModal("modeHubModal"));
+    $("btnModes").addEventListener("click", () => {
+      clearSession();
+      if (unsubscribeRoom) unsubscribeRoom();
+      roomCode = null;
+      openModal("modeHubModal");
+    });
     $("btnLobbyModes").addEventListener("click", () => openModal("modeHubModal"));
     $("btnWinnerModes").addEventListener("click", () => openModal("modeHubModal"));
     $("btnLobby").addEventListener("click", () => openModal("lobbyModal"));
@@ -1157,7 +1158,35 @@
     $("btnNewMatch").addEventListener("click", resetMatch);
     $("btnPlayAgain").addEventListener("click", resetMatch);
 
-    renderAll();
+    // Auto-resume on reload
+    (function resumeFromReload() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+        if (saved?.roomCode && db) {
+          roomCode = saved.roomCode;
+          mySeat = Number(saved.mySeat || 0);
+          isHost = Boolean(saved.isHost);
+          $("hubNameInput").value = saved.playerName || state.players[0].name;
+          $("roomStatusText").textContent = `Room: ${roomCode} (${isHost ? "Host" : `Seat ${mySeat + 1}`})`;
+          subscribeRoom(roomCode);
+          showToast(`Resumed Room ${roomCode}`);
+          return;
+        }
+        const localSaved = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "null");
+        if (localSaved?.state && localSaved.state.phase !== "hub") {
+          state = normalizeState(localSaved.state);
+          mySeat = Number(localSaved.mySeat || 0);
+          isHost = Boolean(localSaved.isHost);
+          if (state.phase === "playing" || state.phase === "bidding") openModal(null);
+          else if (state.phase === "lobby") openModal("lobbyModal");
+          startTurnTimerFromDeadline(state.turnDeadline);
+          renderAll();
+          showToast("Resumed local match");
+          return;
+        }
+      } catch {}
+      renderAll();
+    })();
   </script>
 </body>
 </html>
