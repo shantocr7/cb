@@ -111,20 +111,20 @@
     .team-tag.A { background: rgba(59,130,246,0.28); color: #93c5fd; border: 1px solid rgba(96,165,250,0.55); }
     .team-tag.B { background: rgba(244,63,94,0.28); color: #fda4af; border: 1px solid rgba(251,113,133,0.55); }
     .seat-meta { font-size: 0.72rem; color: var(--muted); display: flex; gap: 8px; pointer-events: none; }
-    .seat.north { top: 14px; left: 50%; transform: translateX(-50%); }
-    .seat.west  { left: 16px; top: 50%; transform: translateY(-50%); }
-    .seat.east  { right: 16px; top: 50%; transform: translateY(-50%); }
-    .seat.south { bottom: 14px; left: 50%; transform: translateX(-50%); }
+    .seat.pos-0 { bottom: 14px; left: 50%; transform: translateX(-50%); }
+    .seat.pos-1 { left: 16px; top: 50%; transform: translateY(-50%); }
+    .seat.pos-2 { top: 14px; left: 50%; transform: translateX(-50%); }
+    .seat.pos-3 { right: 16px; top: 50%; transform: translateY(-50%); }
 
     .trick-zone {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: min(340px, 72vw); height: min(220px, 34vh); pointer-events: none; z-index: 14;
     }
     .trick-card { position: absolute; pointer-events: none; }
-    .trick-card[data-seat="0"] { bottom: 0; left: 50%; transform: translateX(-50%) rotate(-2deg); }
-    .trick-card[data-seat="1"] { left: 4%; top: 50%; transform: translateY(-50%) rotate(-10deg); }
-    .trick-card[data-seat="2"] { top: 0; left: 50%; transform: translateX(-50%) rotate(3deg); }
-    .trick-card[data-seat="3"] { right: 4%; top: 50%; transform: translateY(-50%) rotate(10deg); }
+    .trick-card[data-pos="0"] { bottom: 0; left: 50%; transform: translateX(-50%) rotate(-2deg); }
+    .trick-card[data-pos="1"] { left: 4%; top: 50%; transform: translateY(-50%) rotate(-10deg); }
+    .trick-card[data-pos="2"] { top: 0; left: 50%; transform: translateX(-50%) rotate(3deg); }
+    .trick-card[data-pos="3"] { right: 4%; top: 50%; transform: translateY(-50%) rotate(10deg); }
 
     .card {
       width: clamp(68px, 8.6vw, 100px); height: clamp(98px, 12.6vw, 144px);
@@ -274,10 +274,10 @@
     <main class="table-wrap">
       <div class="felt">
         <div class="table-watermark">ROYAL BRIDGE</div>
-        <div class="seat south" id="seat-0"><div class="seat-timer"></div></div>
-        <div class="seat west"  id="seat-1"><div class="seat-timer"></div></div>
-        <div class="seat north" id="seat-2"><div class="seat-timer"></div></div>
-        <div class="seat east"  id="seat-3"><div class="seat-timer"></div></div>
+        <div class="seat pos-0" id="seat-0"><div class="seat-timer"></div></div>
+        <div class="seat pos-1" id="seat-1"><div class="seat-timer"></div></div>
+        <div class="seat pos-2" id="seat-2"><div class="seat-timer"></div></div>
+        <div class="seat pos-3" id="seat-3"><div class="seat-timer"></div></div>
         <div class="trick-zone" id="trickZone"></div>
       </div>
     </main>
@@ -345,7 +345,7 @@
           <div class="mode-title">Join with Code</div>
           <div class="mode-desc">Enter the 6-character Firebase room code shared by your host.</div>
           <div class="row" style="margin-top:8px;">
-            <input id="joinCodeInput" placeholder="e.g. CYUJCO" maxlength="6" style="text-transform:uppercase;flex:1;" />
+            <input id="joinCodeInput" placeholder="e.g. OSYL27" maxlength="6" style="text-transform:uppercase;flex:1;" />
             <button type="button" class="gold" id="btnConfirmJoinCode">Join Room</button>
           </div>
         </div>
@@ -420,8 +420,8 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const SESSION_KEY = "cb_royal_session_v2";
-    const LOCAL_STATE_KEY = "cb_royal_local_state_v2";
+    const SESSION_KEY = "cb_royal_session_v3";
+    const LOCAL_STATE_KEY = "cb_royal_local_state_v3";
 
     const SUITS = ["S", "H", "D", "C"];
     const SUIT_SYMBOLS = { S: "♠", H: "♥", D: "♦", C: "♣" };
@@ -448,7 +448,7 @@
       console.error("Firebase init error:", e);
     }
 
-    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v2") : null;
+    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v3") : null;
     const discoveredLanRooms = new Map();
     if (lanChannel) {
       lanChannel.onmessage = (ev) => {
@@ -502,6 +502,10 @@
       players: createDefaultPlayers(),
       updatedAt: Date.now()
     };
+
+    function relPos(seatIdx) {
+      return (seatIdx - mySeat + 4) % 4;
+    }
 
     function clearAllTimers() {
       clearInterval(turnInterval);
@@ -693,7 +697,7 @@
         $("timerPill").classList.toggle("timer-urgent", leftMs < 2500);
         document.documentElement.style.setProperty("--timer-pct", `${(leftMs / (TURN_SECONDS * 1000)) * 100}%`);
 
-        if (leftMs <= 0 && isHost && !state.trickInProgress) {
+        if (leftMs <= 0 && isHost && !state.trickInProgress && !isSyncing) {
           clearInterval(turnInterval);
           const curIdx = state.currentTurn;
           const cur = state.players[curIdx];
@@ -716,11 +720,11 @@
       $("syncPill").className = roomCode ? "pill sync-live" : "pill";
       $("nilToggle").checked = Boolean(state.nilRuleEnabled);
 
-      const seatClasses = ["south", "west", "north", "east"];
       state.players.forEach((p, idx) => {
-        const seatEl = $(`seat-${idx}`);
+        const pos = relPos(idx);
+        const seatEl = $(`seat-${pos}`);
         const isActive = state.currentTurn === idx && (state.phase === "bidding" || state.phase === "playing");
-        seatEl.className = `seat ${seatClasses[idx]} ${isActive ? "active-turn" : ""}`;
+        seatEl.className = `seat pos-${pos} ${isActive ? "active-turn" : ""}`;
         const callText = p.call < 0 ? "—" : (p.call === 0 ? "Nil" : p.call);
         seatEl.innerHTML = `
           <div class="seat-top"><span>${p.name}</span><span class="team-tag ${p.team}">Team ${p.team}</span></div>
@@ -734,7 +738,7 @@
       state.trickCards.forEach((tc) => {
         const wrap = document.createElement("div");
         wrap.className = "trick-card";
-        wrap.dataset.seat = tc.seat;
+        wrap.dataset.pos = relPos(tc.seat);
         wrap.appendChild(renderCardEl(tc.card));
         tz.appendChild(wrap);
       });
@@ -1032,7 +1036,7 @@
       if (!cur || !cur.isBot) return;
       botActTimer = setTimeout(() => {
         if (state.phase === "bidding" && cur.call < 0) handleMakeCall(state.currentTurn, chooseMediumBotCall(cur.hand));
-        else if (state.phase === "playing") handlePlayCard(state.currentTurn, chooseMediumBotCard(state.currentTurn));
+        else if (state.phase === "playing") handlePlayCard(state.currentTurn, chooseMediumBotCard(cur.currentTurn ?? state.currentTurn));
       }, 480);
     }
 
@@ -1042,7 +1046,10 @@
       pendingSync = false;
       const payload = JSON.parse(JSON.stringify(state));
       set(ref(db, `rooms/${roomCode}`), payload)
-        .catch(() => showToast("Firebase sync failed — check Rules"))
+        .catch((err) => {
+          console.error("RTDB set failed:", err);
+          showToast(`Sync error: ${err?.code || "check Rules"}`);
+        })
         .finally(() => {
           isSyncing = false;
           if (pendingSync) flushSync();
@@ -1074,7 +1081,7 @@
         else if (state.phase === "game_over") openWinnerModal();
         startTurnTimerFromDeadline(state.turnDeadline);
         renderAll();
-        maybeBotAct();
+        if (isHost && !state.trickInProgress) maybeBotAct();
       });
     }
 
