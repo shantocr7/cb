@@ -10,15 +10,12 @@
   <style>
     :root {
       --bg-dark: #050908;
-      --mahogany-1: #4a1c0f;
-      --mahogany-2: #1c0904;
       --felt-1: #0f5c43;
       --felt-2: #083325;
       --felt-3: #031710;
       --gold: #f5d37b;
       --gold-bright: #fff1bd;
       --gold-dim: rgba(245, 211, 123, 0.28);
-      --glass: rgba(8, 15, 13, 0.82);
       --text: #f8fafc;
       --muted: #a6bab3;
       --suit-s: #0b0f17;
@@ -259,7 +256,7 @@
         <div class="brand-title">CALL BRIDGE ROYAL</div>
         <span class="pill" id="roundPill">Round 1</span>
         <span class="pill" id="targetPill">Target: 25 pts</span>
-        <span class="pill" id="timerPill">Turn: 7.0s</span>
+        <span class="pill" id="timerPill">Turn: 30.0s</span>
         <span class="pill" id="syncPill">Mode Hub</span>
       </div>
       <div class="hud-actions">
@@ -288,8 +285,8 @@
   </div>
 
   <div class="call-bar" id="callBar">
-    <div style="font-weight:700;color:var(--gold);font-size:0.9rem;">
-      Select Call (0 = Nil, 1–13) — Auto-AI in 7s
+    <div id="callStatusText" style="font-weight:700;color:var(--gold);font-size:0.9rem;">
+      Simultaneous Calling (0–13) — Max 30s
     </div>
     <div class="call-grid" id="callGrid"></div>
   </div>
@@ -310,7 +307,7 @@
         <button type="button" class="mode-card" id="modePlayAI">
           <div class="mode-icon">🤖</div>
           <div class="mode-title">1. Play with AI</div>
-          <div class="mode-desc">Instant deal vs Medium AI bots. 7s auto-AI turn guard & 25-pt target.</div>
+          <div class="mode-desc">Simultaneous 30s calling & 7s auto-AI card turns vs Medium AI bots.</div>
         </button>
         <button type="button" class="mode-card" id="modeCreateFriend">
           <div class="mode-icon">👑</div>
@@ -345,7 +342,7 @@
           <div class="mode-title">Join with Code</div>
           <div class="mode-desc">Enter the 6-character Firebase room code shared by your host.</div>
           <div class="row" style="margin-top:8px;">
-            <input id="joinCodeInput" placeholder="e.g. OSYL27" maxlength="6" style="text-transform:uppercase;flex:1;" />
+            <input id="joinCodeInput" placeholder="e.g. PHI53L" maxlength="6" style="text-transform:uppercase;flex:1;" />
             <button type="button" class="gold" id="btnConfirmJoinCode">Join Room</button>
           </div>
         </div>
@@ -420,8 +417,8 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const SESSION_KEY = "cb_royal_session_v3";
-    const LOCAL_STATE_KEY = "cb_royal_local_state_v3";
+    const SESSION_KEY = "cb_royal_session_v4";
+    const LOCAL_STATE_KEY = "cb_royal_local_state_v4";
 
     const SUITS = ["S", "H", "D", "C"];
     const SUIT_SYMBOLS = { S: "♠", H: "♥", D: "♦", C: "♣" };
@@ -430,7 +427,8 @@
     const SEAT_LABELS = ["South", "West", "North", "East"];
     const RANDOM_NAMES = ["Aryan", "Rafi", "Nabil", "Zara", "Tanim", "Mehedi", "Siam", "Rhea", "Kabir", "Nadia", "Fahim", "Tisha"];
     const TARGET_POINTS = 25;
-    const TURN_SECONDS = 7;
+    const CALL_SECONDS = 30;
+    const PLAY_SECONDS = 7;
 
     function detectDevice() {
       const isMobile = window.matchMedia("(max-width: 768px)").matches || window.matchMedia("(pointer: coarse)").matches;
@@ -448,7 +446,7 @@
       console.error("Firebase init error:", e);
     }
 
-    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v3") : null;
+    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v4") : null;
     const discoveredLanRooms = new Map();
     if (lanChannel) {
       lanChannel.onmessage = (ev) => {
@@ -503,10 +501,7 @@
       updatedAt: Date.now()
     };
 
-    function relPos(seatIdx) {
-      return (seatIdx - mySeat + 4) % 4;
-    }
-
+    function relPos(seatIdx) { return (seatIdx - mySeat + 4) % 4; }
     function clearAllTimers() {
       clearInterval(turnInterval);
       clearTimeout(roundAdvanceTimer);
@@ -547,14 +542,10 @@
       canvas.classList.add("open");
       const colors = ["#f5d37b", "#fff1bd", "#10b981", "#3b82f6", "#f43f5e"];
       const pieces = Array.from({ length: 120 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * -canvas.height,
-        w: 6 + Math.random() * 6,
-        h: 10 + Math.random() * 8,
-        vy: 2 + Math.random() * 4,
-        vx: (Math.random() - 0.5) * 2.5,
-        rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.2,
+        x: Math.random() * canvas.width, y: Math.random() * -canvas.height,
+        w: 6 + Math.random() * 6, h: 10 + Math.random() * 8,
+        vy: 2 + Math.random() * 4, vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.2,
         color: colors[Math.floor(Math.random() * colors.length)]
       }));
       const start = Date.now();
@@ -585,7 +576,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function playTone(freq = 520, duration = 0.08, type = "triangle") {
@@ -683,6 +674,19 @@
       return hasLead ? card.suit === leadSuit : true;
     }
 
+    function finalizeSimultaneousCalls() {
+      state.players.forEach((p) => {
+        if (p.call < 0) p.call = chooseMediumBotCall(p.hand);
+      });
+      state.phase = "playing";
+      state.currentTurn = state.leadPlayer;
+      state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
+      showToast("All calls locked! Playing starts.");
+      syncState();
+      startTurnTimerFromDeadline(state.turnDeadline);
+      maybeBotAct();
+    }
+
     function startTurnTimerFromDeadline(deadline) {
       clearInterval(turnInterval);
       if (state.phase !== "bidding" && state.phase !== "playing") {
@@ -690,24 +694,27 @@
         $("timerPill").classList.remove("timer-urgent");
         return;
       }
-      turnDeadline = deadline || (Date.now() + TURN_SECONDS * 1000);
+      const totalSec = state.phase === "bidding" ? CALL_SECONDS : PLAY_SECONDS;
+      turnDeadline = deadline || (Date.now() + totalSec * 1000);
       turnInterval = setInterval(() => {
         const leftMs = Math.max(0, turnDeadline - Date.now());
-        $("timerPill").textContent = `Turn: ${(leftMs / 1000).toFixed(1)}s`;
-        $("timerPill").classList.toggle("timer-urgent", leftMs < 2500);
-        document.documentElement.style.setProperty("--timer-pct", `${(leftMs / (TURN_SECONDS * 1000)) * 100}%`);
+        const label = state.phase === "bidding" ? "Call" : "Turn";
+        $("timerPill").textContent = `${label}: ${(leftMs / 1000).toFixed(1)}s`;
+        $("timerPill").classList.toggle("timer-urgent", leftMs < 4000);
+        document.documentElement.style.setProperty("--timer-pct", `${(leftMs / (totalSec * 1000)) * 100}%`);
 
         if (leftMs <= 0 && isHost && !state.trickInProgress && !isSyncing) {
           clearInterval(turnInterval);
-          const curIdx = state.currentTurn;
-          const cur = state.players[curIdx];
-          if (!cur) return;
-          if (state.phase === "bidding" && cur.call < 0) {
-            showToast(`7s up! Auto-AI called for ${cur.name}`);
-            handleMakeCall(curIdx, chooseMediumBotCall(cur.hand));
+          if (state.phase === "bidding") {
+            showToast("30s up! Auto-AI filled remaining calls");
+            finalizeSimultaneousCalls();
           } else if (state.phase === "playing") {
-            showToast(`7s up! Auto-AI played for ${cur.name}`);
-            handlePlayCard(curIdx, chooseMediumBotCard(curIdx));
+            const curIdx = state.currentTurn;
+            const cur = state.players[curIdx];
+            if (cur) {
+              showToast(`7s up! Auto-AI played for ${cur.name}`);
+              handlePlayCard(curIdx, chooseMediumBotCard(curIdx));
+            }
           }
         }
       }, 100);
@@ -723,7 +730,9 @@
       state.players.forEach((p, idx) => {
         const pos = relPos(idx);
         const seatEl = $(`seat-${pos}`);
-        const isActive = state.currentTurn === idx && (state.phase === "bidding" || state.phase === "playing");
+        const isActive = state.phase === "bidding"
+          ? (p.call < 0 && !p.isBot)
+          : (state.currentTurn === idx && state.phase === "playing");
         seatEl.className = `seat pos-${pos} ${isActive ? "active-turn" : ""}`;
         const callText = p.call < 0 ? "—" : (p.call === 0 ? "Nil" : p.call);
         seatEl.innerHTML = `
@@ -761,7 +770,7 @@
         el.style.transform = `translateX(${offset * spread}px) translateY(${Math.abs(offset) * 2.2}px) rotate(${angle}deg)`;
         el.style.zIndex = String(i + 1);
         el.addEventListener("click", () => {
-          if (state.phase !== "playing") return showToast("Wait for bidding to finish");
+          if (state.phase !== "playing") return showToast("Calling in progress — wait for all calls");
           if (state.currentTurn !== mySeat) return showToast("Not your turn yet");
           if (!playable) return showToast(`Follow suit ${SUIT_SYMBOLS[state.trickCards[0]?.card.suit]}`);
           handlePlayCard(mySeat, card);
@@ -770,8 +779,10 @@
       });
 
       const callBar = $("callBar");
-      if (state.phase === "bidding" && state.currentTurn === mySeat && me.call < 0) {
+      if (state.phase === "bidding" && me.call < 0) {
         callBar.classList.add("open");
+        const calledCount = state.players.filter((p) => p.call >= 0).length;
+        $("callStatusText").textContent = `Simultaneous Calling (${calledCount}/4 called) — Max 30s`;
         const grid = $("callGrid");
         grid.innerHTML = "";
         for (let c = 0; c <= 13; c++) {
@@ -881,12 +892,12 @@
       state.trickCards = [];
       state.trickInProgress = false;
       state.phase = "bidding";
-      state.currentTurn = (state.round - 1) % 4;
-      state.leadPlayer = state.currentTurn;
-      state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
+      state.leadPlayer = (state.round - 1) % 4;
+      state.currentTurn = state.leadPlayer;
+      state.turnDeadline = Date.now() + CALL_SECONDS * 1000;
       syncState();
       startTurnTimerFromDeadline(state.turnDeadline);
-      showToast(`Round ${state.round} dealt!`);
+      showToast(`Round ${state.round} — Calling started (30s)!`);
       maybeBotAct();
     }
 
@@ -910,16 +921,10 @@
       p.call = Number(callVal);
       playTone(580, 0.07);
       if (state.players.every((pl) => pl.call >= 0)) {
-        state.phase = "playing";
-        state.currentTurn = state.leadPlayer;
-        showToast("All calls locked!");
-      } else {
-        state.currentTurn = (seatIdx + 1) % 4;
+        finalizeSimultaneousCalls();
+        return;
       }
-      state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
       syncState();
-      startTurnTimerFromDeadline(state.turnDeadline);
-      maybeBotAct();
     }
 
     function cardPower(card, leadSuit) {
@@ -961,7 +966,7 @@
         trickResolveTimer = setTimeout(resolveTrick, 800);
       } else {
         state.currentTurn = (seatIdx + 1) % 4;
-        state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
+        state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
         syncState();
         startTurnTimerFromDeadline(state.turnDeadline);
         maybeBotAct();
@@ -977,7 +982,7 @@
       state.trickInProgress = false;
       state.leadPlayer = winner.seat;
       state.currentTurn = winner.seat;
-      state.turnDeadline = Date.now() + TURN_SECONDS * 1000;
+      state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
       showToast(`${state.players[winner.seat].name} wins the trick`);
 
       if (!state.players.some((p) => (p.hand || []).length > 0)) {
@@ -1032,11 +1037,22 @@
     function maybeBotAct() {
       clearTimeout(botActTimer);
       if (!isHost || state.trickInProgress) return;
+      if (state.phase === "bidding") {
+        const botsToCall = state.players.filter((p) => p.isBot && p.call < 0);
+        if (!botsToCall.length) return;
+        botActTimer = setTimeout(() => {
+          state.players.forEach((p) => {
+            if (p.isBot && p.call < 0) p.call = chooseMediumBotCall(p.hand);
+          });
+          if (state.players.every((pl) => pl.call >= 0)) finalizeSimultaneousCalls();
+          else syncState();
+        }, 650);
+        return;
+      }
       const cur = state.players[state.currentTurn];
       if (!cur || !cur.isBot) return;
       botActTimer = setTimeout(() => {
-        if (state.phase === "bidding" && cur.call < 0) handleMakeCall(state.currentTurn, chooseMediumBotCall(cur.hand));
-        else if (state.phase === "playing") handlePlayCard(state.currentTurn, chooseMediumBotCard(cur.currentTurn ?? state.currentTurn));
+        if (state.phase === "playing") handlePlayCard(state.currentTurn, chooseMediumBotCard(state.currentTurn));
       }, 480);
     }
 
@@ -1048,7 +1064,7 @@
       set(ref(db, `rooms/${roomCode}`), payload)
         .catch((err) => {
           console.error("RTDB set failed:", err);
-          showToast(`Sync error: ${err?.code || "check Rules"}`);
+          showToast(`Sync error: ${err?.code || "PERMISSION_DENIED"}`);
         })
         .finally(() => {
           isSyncing = false;
@@ -1178,11 +1194,9 @@
     $("btnConfirmJoinCode").addEventListener("click", () => joinRoomByCode($("joinCodeInput").value));
 
     $("btnModes").addEventListener("click", () => {
-      clearAllTimers();
-      clearSession();
+      clearAllTimers(); clearSession();
       if (unsubscribeRoom) unsubscribeRoom();
-      roomCode = null;
-      openModal("modeHubModal");
+      roomCode = null; openModal("modeHubModal");
     });
     $("btnLobbyModes").addEventListener("click", () => openModal("modeHubModal"));
     $("btnWinnerModes").addEventListener("click", () => openModal("modeHubModal"));
@@ -1244,9 +1258,7 @@
       try {
         const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
         if (saved?.roomCode && db) {
-          roomCode = saved.roomCode;
-          mySeat = Number(saved.mySeat || 0);
-          isHost = Boolean(saved.isHost);
+          roomCode = saved.roomCode; mySeat = Number(saved.mySeat || 0); isHost = Boolean(saved.isHost);
           $("hubNameInput").value = saved.playerName || state.players[0].name;
           $("roomStatusText").textContent = `Room: ${roomCode} (${isHost ? "Host" : `Seat ${mySeat + 1}`})`;
           subscribeRoom(roomCode);
@@ -1256,8 +1268,7 @@
         const localSaved = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "null");
         if (localSaved?.state && localSaved.state.phase !== "hub") {
           state = normalizeState(localSaved.state);
-          mySeat = Number(localSaved.mySeat || 0);
-          isHost = Boolean(localSaved.isHost);
+          mySeat = Number(localSaved.mySeat || 0); isHost = Boolean(localSaved.isHost);
           if (state.phase === "playing" || state.phase === "bidding") openModal(null);
           else if (state.phase === "lobby") openModal("lobbyModal");
           startTurnTimerFromDeadline(state.turnDeadline);
