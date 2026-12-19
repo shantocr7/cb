@@ -9,13 +9,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #050908;
-      --felt-1: #0f5c43;
-      --felt-2: #083325;
-      --felt-3: #031710;
+      --bg-dark: #040807;
+      --felt-1: #116b4d;
+      --felt-2: #073324;
+      --felt-3: #02120c;
       --gold: #f5d37b;
-      --gold-bright: #fff1bd;
-      --gold-dim: rgba(245, 211, 123, 0.28);
+      --gold-bright: #fff4c9;
+      --gold-dim: rgba(245, 211, 123, 0.32);
       --text: #f8fafc;
       --muted: #a6bab3;
       --suit-s: #0b0f17;
@@ -28,26 +28,27 @@
     html, body {
       margin: 0; padding: 0; height: 100%; overflow: hidden;
       background:
-        radial-gradient(circle at 50% 15%, rgba(245,211,123,0.12), transparent 45%),
-        radial-gradient(circle at 50% 80%, #0d241c 0%, var(--bg-dark) 78%);
+        radial-gradient(circle at 50% 10%, rgba(245,211,123,0.16), transparent 42%),
+        radial-gradient(circle at 50% 85%, #0e2920 0%, var(--bg-dark) 78%);
       color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       user-select: none;
     }
     .app {
-      display: flex; flex-direction: column; height: 100dvh; max-width: 1360px;
+      display: flex; flex-direction: column; height: 100dvh; max-width: 1400px;
       margin: 0 auto; padding: 10px 14px 12px; gap: 10px; position: relative;
     }
     .hud {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: linear-gradient(180deg, rgba(16,28,24,0.92), rgba(7,13,11,0.92));
-      border: 1px solid var(--gold-dim); backdrop-filter: blur(16px);
+      background: linear-gradient(180deg, rgba(18,32,27,0.95), rgba(7,13,11,0.95));
+      border: 1px solid var(--gold-dim); backdrop-filter: blur(18px);
       border-radius: 18px; padding: 8px 14px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.55); z-index: 25; flex-wrap: wrap;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,244,201,0.15);
+      z-index: 30; flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand-title {
-      font-family: 'Cinzel', serif; font-weight: 900; letter-spacing: 0.09em;
-      font-size: clamp(0.95rem, 2vw, 1.3rem);
+      font-family: 'Cinzel', serif; font-weight: 900; letter-spacing: 0.1em;
+      font-size: clamp(0.95rem, 2vw, 1.32rem);
       background: linear-gradient(135deg, var(--gold-bright), var(--gold), #b78225);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
@@ -58,49 +59,76 @@
     }
     .pill.sync-live { border-color: rgba(16,185,129,0.55); color: #6ee7b7; background: rgba(16,185,129,0.14); }
     .pill.timer-urgent { border-color: #f43f5e; color: #fda4af; background: rgba(244,63,94,0.2); }
-    .hud-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hud-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; position: relative; }
     button {
       font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer;
       border: 1px solid var(--gold-dim); border-radius: 12px; padding: 7px 12px;
       background: rgba(255,255,255,0.07); color: var(--text);
-      transition: transform 0.14s ease, background 0.18s ease;
+      transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
     button:hover:not(:disabled) { transform: translateY(-1px); background: rgba(245,211,123,0.18); }
     button:active:not(:disabled) { transform: scale(0.96); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.gold {
-      background: linear-gradient(135deg, #fff0ba, var(--gold), #c28e2c);
-      color: #161004; border-color: #fff3c4; box-shadow: 0 8px 22px rgba(212,163,56,0.35);
+      background: linear-gradient(135deg, #fff2c2, var(--gold), #b88222);
+      color: #161004; border-color: #fff5cc; box-shadow: 0 8px 24px rgba(212,163,56,0.38);
     }
+    button.danger { background: rgba(244,63,94,0.22); border-color: rgba(251,113,133,0.65); color: #fecdd3; }
     button.team-a { background: rgba(59,130,246,0.24); border-color: rgba(96,165,250,0.7); color: #bfdbfe; }
     button.team-b { background: rgba(244,63,94,0.24); border-color: rgba(251,113,133,0.7); color: #fecdd3; }
+
+    /* 3-Dot Menu */
+    .menu-wrap { position: relative; }
+    .dot-menu {
+      position: absolute; right: 0; top: calc(100% + 8px); width: 235px;
+      background: linear-gradient(180deg, rgba(16,28,24,0.98), rgba(7,13,11,0.98));
+      border: 1.5px solid var(--gold); border-radius: 16px; padding: 6px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85); display: none; flex-direction: column; gap: 3px; z-index: 80;
+    }
+    .dot-menu.open { display: flex; }
+    .menu-item {
+      width: 100%; text-align: left; background: transparent; border: none; border-radius: 10px;
+      padding: 9px 11px; font-size: 0.82rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .menu-item:hover:not(:disabled) { background: rgba(245,211,123,0.16); transform: none; }
+    .menu-sep { height: 1px; background: rgba(245,211,123,0.18); margin: 3px 6px; }
+
+    /* Host Cancel Request Banner */
+    .cancel-req-banner {
+      position: fixed; top: 72px; right: 18px; z-index: 75;
+      background: linear-gradient(160deg, rgba(28,16,18,0.97), rgba(12,9,10,0.97));
+      border: 1.5px solid #fb7185; border-radius: 16px; padding: 12px 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8); display: none; flex-direction: column; gap: 8px;
+      max-width: 310px;
+    }
+    .cancel-req-banner.open { display: flex; }
 
     .table-wrap {
       flex: 1; position: relative; border-radius: 999px;
       padding: clamp(10px, 2vw, 24px);
-      background: conic-gradient(from 45deg, #5c2412, #240c05, #7d3a1b, #1d0904, #5c2412);
-      box-shadow: 0 32px 85px rgba(0,0,0,0.9), inset 0 2px 8px rgba(255,228,158,0.35);
+      background: conic-gradient(from 45deg, #692914, #240c05, #8e4320, #1a0803, #692914);
+      box-shadow: 0 34px 90px rgba(0,0,0,0.92), inset 0 2px 10px rgba(255,235,176,0.38);
       display: flex; align-items: center; justify-content: center; min-height: 0;
     }
     .felt {
       width: 100%; height: 100%; border-radius: 999px; position: relative;
       background: radial-gradient(ellipse at 50% 42%, var(--felt-1) 0%, var(--felt-2) 60%, var(--felt-3) 100%);
-      border: 2.5px solid rgba(245,211,123,0.58);
-      box-shadow: inset 0 0 90px rgba(0,0,0,0.72); overflow: hidden;
+      border: 2.5px solid rgba(245,211,123,0.65);
+      box-shadow: inset 0 0 110px rgba(0,0,0,0.78); overflow: hidden;
     }
     .table-watermark {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
       font-family: 'Cinzel', serif; font-size: clamp(1.2rem, 3.5vw, 2.8rem);
-      letter-spacing: 0.28em; color: rgba(245,211,123,0.12); pointer-events: none; white-space: nowrap;
+      letter-spacing: 0.28em; color: rgba(245,211,123,0.13); pointer-events: none; white-space: nowrap;
     }
 
     .seat {
       position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px;
-      background: linear-gradient(180deg, rgba(11,20,17,0.92), rgba(6,11,9,0.92));
-      border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(12px);
-      padding: 8px 13px; border-radius: 15px; min-width: 138px; z-index: 12; overflow: hidden;
+      background: linear-gradient(180deg, rgba(12,22,19,0.94), rgba(6,11,9,0.94));
+      border: 1px solid rgba(245,211,123,0.22); backdrop-filter: blur(12px);
+      padding: 8px 13px; border-radius: 15px; min-width: 142px; z-index: 12; overflow: hidden;
     }
-    .seat.active-turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245,211,123,0.35), 0 0 28px rgba(245,211,123,0.5); }
+    .seat.active-turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245,211,123,0.35), 0 0 28px rgba(245,211,123,0.52); }
     .seat-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #10b981, var(--gold), #f43f5e); pointer-events: none; }
     .seat.active-turn .seat-timer { width: var(--timer-pct); }
     .seat-top { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.84rem; pointer-events: none; }
@@ -119,43 +147,44 @@
     }
     .trick-card {
       position: absolute; pointer-events: none;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.58s ease;
     }
     .trick-card[data-pos="0"] { bottom: 0; left: 50%; transform: translateX(-50%) rotate(-2deg); }
     .trick-card[data-pos="1"] { left: 4%; top: 50%; transform: translateY(-50%) rotate(-10deg); }
     .trick-card[data-pos="2"] { top: 0; left: 50%; transform: translateX(-50%) rotate(3deg); }
     .trick-card[data-pos="3"] { right: 4%; top: 50%; transform: translateY(-50%) rotate(10deg); }
+    .trick-card.fly-pos-0 { transform: translate(-50%, 250px) scale(0.4) rotate(0deg) !important; opacity: 0; }
+    .trick-card.fly-pos-1 { transform: translate(-360px, -50%) scale(0.4) rotate(-18deg) !important; opacity: 0; }
+    .trick-card.fly-pos-2 { transform: translate(-50%, -250px) scale(0.4) rotate(0deg) !important; opacity: 0; }
+    .trick-card.fly-pos-3 { transform: translate(360px, -50%) scale(0.4) rotate(18deg) !important; opacity: 0; }
 
-    .trick-card.fly-pos-0 { transform: translate(-50%, 240px) scale(0.45) rotate(0deg) !important; opacity: 0; }
-    .trick-card.fly-pos-1 { transform: translate(-340px, -50%) scale(0.45) rotate(-18deg) !important; opacity: 0; }
-    .trick-card.fly-pos-2 { transform: translate(-50%, -240px) scale(0.45) rotate(0deg) !important; opacity: 0; }
-    .trick-card.fly-pos-3 { transform: translate(340px, -50%) scale(0.45) rotate(18deg) !important; opacity: 0; }
-
-    /* Deal Animation Overlay */
+    /* 5s Dealing Layer — 1-tap anywhere skips */
     .deal-layer {
-      position: absolute; inset: 0; pointer-events: none; z-index: 35;
+      position: absolute; inset: 0; pointer-events: auto; cursor: pointer; z-index: 35;
       display: none; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(0,0,0,0.22), rgba(0,0,0,0.45));
     }
     .deal-layer.open { display: flex; }
     .deal-card-back {
-      position: absolute; width: 62px; height: 92px; border-radius: 10px;
+      position: absolute; width: 64px; height: 94px; border-radius: 10px;
       background: linear-gradient(135deg, #7c2d12, #1e1b4b);
-      border: 2px solid var(--gold); box-shadow: 0 10px 24px rgba(0,0,0,0.65);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+      border: 2px solid var(--gold); box-shadow: 0 12px 26px rgba(0,0,0,0.7);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+      pointer-events: none;
     }
     .deal-skip-bar {
       position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
-      pointer-events: auto; display: flex; gap: 10px; align-items: center;
-      background: rgba(8,15,13,0.92); border: 1px solid var(--gold);
-      padding: 8px 14px; border-radius: 999px;
+      display: flex; gap: 10px; align-items: center;
+      background: rgba(8,15,13,0.94); border: 1.5px solid var(--gold);
+      padding: 8px 16px; border-radius: 999px; box-shadow: 0 12px 30px rgba(0,0,0,0.7);
     }
 
     .card {
-      width: clamp(68px, 8.6vw, 100px); height: clamp(98px, 12.6vw, 144px);
+      width: clamp(68px, 8.6vw, 102px); height: clamp(98px, 12.6vw, 148px);
       border-radius: 13px; position: relative;
-      background: linear-gradient(155deg, #ffffff, #f3efe6 58%, #e4dccb 100%);
-      border: 1.5px solid rgba(255,255,255,0.92);
-      box-shadow: 0 12px 26px rgba(0,0,0,0.52), inset 0 0 0 1px rgba(184,134,45,0.42);
+      background: linear-gradient(155deg, #ffffff, #f5f0e6 58%, #e4dccb 100%);
+      border: 1.5px solid rgba(255,255,255,0.94);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.58), inset 0 0 0 1px rgba(184,134,45,0.45);
       display: flex; flex-direction: column; justify-content: space-between;
       padding: 7px 8px; overflow: hidden;
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
@@ -163,7 +192,7 @@
     .card * { pointer-events: none; }
     .card::before {
       content: ""; position: absolute; inset: 4px; border-radius: 9px;
-      border: 1px solid rgba(184,134,45,0.32); pointer-events: none;
+      border: 1px solid rgba(184,134,45,0.34); pointer-events: none;
     }
     .card.suit-S { color: var(--suit-s); }
     .card.suit-H { color: var(--suit-h); }
@@ -176,16 +205,17 @@
     .card-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; }
     .royal-badge {
       width: clamp(40px, 5.2vw, 58px); height: clamp(50px, 6.4vw, 70px); border-radius: 10px;
-      background: linear-gradient(145deg, rgba(245,211,123,0.28), rgba(184,134,45,0.08));
+      background: linear-gradient(145deg, rgba(245,211,123,0.32), rgba(184,134,45,0.1));
       border: 1.5px solid currentColor; display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .royal-rank { font-family: 'Cinzel', serif; font-size: clamp(1.18rem, 1.8vw, 1.7rem); font-weight: 900; line-height: 1; }
     .royal-suit { font-size: clamp(0.9rem, 1.3vw, 1.22rem); line-height: 1; margin-top: 2px; }
     .pip-suit { font-size: clamp(1.85rem, 3.1vw, 2.8rem); }
 
-    .hand-dock { position: relative; height: clamp(132px, 19vh, 182px); display: flex; align-items: flex-end; justify-content: center; z-index: 22; }
+    /* Graduated Fan: small on left, progressively bigger toward right */
+    .hand-dock { position: relative; height: clamp(140px, 20vh, 195px); display: flex; align-items: flex-end; justify-content: center; z-index: 22; }
     .hand-fan {
-      position: relative; width: 100%; max-width: 920px; height: 100%;
+      position: relative; width: 100%; max-width: 980px; height: 100%;
       display: flex; justify-content: center; align-items: flex-end;
       touch-action: manipulation;
     }
@@ -194,21 +224,21 @@
       cursor: pointer; pointer-events: auto; touch-action: manipulation;
     }
     .hand-card.playable {
-      box-shadow: 0 14px 30px rgba(0,0,0,0.62), 0 0 0 2.5px var(--gold);
+      box-shadow: 0 16px 34px rgba(0,0,0,0.68), 0 0 0 2.5px var(--gold);
     }
     .hand-card.playable:hover,
     .hand-card.playable:focus-visible {
-      transform: var(--fan-transform) translateY(-26px) scale(1.08) !important;
-      z-index: 120 !important;
+      transform: var(--fan-transform) translateY(-28px) !important;
+      z-index: 140 !important;
     }
-    .hand-card.locked { filter: brightness(0.72) saturate(0.85); cursor: pointer; }
+    .hand-card.locked { filter: brightness(0.74) saturate(0.86); cursor: pointer; }
 
     body[data-device="mobile"] .seat { min-width: 98px; padding: 5px 8px; font-size: 0.72rem; }
     body[data-device="mobile"] .seat-meta { font-size: 0.64rem; gap: 4px; }
     body[data-device="mobile"] .card { width: 62px; height: 92px; }
 
     .call-bar {
-      position: fixed; left: 50%; bottom: 184px; transform: translateX(-50%);
+      position: fixed; left: 50%; bottom: 196px; transform: translateX(-50%);
       background: rgba(9, 16, 14, 0.96); border: 1.5px solid var(--gold);
       backdrop-filter: blur(18px); border-radius: 18px; padding: 12px 16px;
       box-shadow: 0 22px 55px rgba(0,0,0,0.82); z-index: 40;
@@ -220,16 +250,16 @@
     .call-btn { min-width: 44px; padding: 7px 10px; }
 
     .overlay {
-      position: fixed; inset: 0; background: rgba(3, 7, 6, 0.84);
-      backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center;
-      z-index: 70; padding: 14px;
+      position: fixed; inset: 0; background: rgba(3, 7, 6, 0.86);
+      backdrop-filter: blur(14px); display: none; align-items: center; justify-content: center;
+      z-index: 85; padding: 14px;
     }
     .overlay.open { display: flex; }
     .modal {
-      width: min(860px, 96vw); max-height: 90vh; overflow: auto; position: relative;
-      background: linear-gradient(165deg, #13231d, #080f0d);
+      width: min(880px, 96vw); max-height: 90vh; overflow: auto; position: relative;
+      background: linear-gradient(165deg, #142620, #070e0c);
       border: 1.5px solid var(--gold); border-radius: 24px; padding: 22px;
-      box-shadow: 0 34px 95px rgba(0,0,0,0.92);
+      box-shadow: 0 36px 98px rgba(0,0,0,0.94);
     }
     .modal-head {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -239,7 +269,7 @@
     .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
     .mode-card {
       text-align: left; padding: 18px; border-radius: 20px;
-      background: linear-gradient(160deg, rgba(245,211,123,0.12), rgba(255,255,255,0.03));
+      background: linear-gradient(160deg, rgba(245,211,123,0.13), rgba(255,255,255,0.03));
       border: 1px solid var(--gold-dim); display: flex; flex-direction: column; gap: 8px;
     }
     .mode-card:hover { border-color: var(--gold); box-shadow: 0 16px 36px rgba(0,0,0,0.55); }
@@ -261,7 +291,7 @@
       background: rgba(255,255,255,0.04); border: 1px solid rgba(245,211,123,0.28);
       border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
     }
-    .lobby-card-top { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+    .lobby-card-top { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); gap: 6px; align-items: center; }
     .lobby-name-row { display: flex; gap: 6px; }
     .lobby-name-row input { flex: 1; padding: 7px 10px; }
     .lan-room-item {
@@ -278,13 +308,13 @@
       position: fixed; top: 74px; left: 50%; transform: translateX(-50%);
       background: rgba(10,18,15,0.96); border: 1.5px solid var(--gold);
       color: var(--gold-bright); padding: 8px 18px; border-radius: 999px;
-      font-weight: 700; font-size: 0.84rem; z-index: 90; opacity: 0; pointer-events: none;
+      font-weight: 700; font-size: 0.84rem; z-index: 95; opacity: 0; pointer-events: none;
       transition: opacity 0.25s ease;
     }
     .toast.show { opacity: 1; }
     .podium { text-align: center; padding: 16px 0; overflow: hidden; }
     .trophy { font-size: 3.4rem; }
-    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 85; display: none; }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 90; display: none; }
     #confettiCanvas.open { display: block; }
   </style>
 </head>
@@ -301,12 +331,32 @@
       </div>
       <div class="hud-actions">
         <button type="button" id="btnModes">Modes</button>
-        <button type="button" id="btnLobby">Lobby & Teams</button>
-        <button type="button" id="btnScoreboard">Scoreboard</button>
-        <button type="button" id="btnSound">SFX: ON</button>
+        <button type="button" id="btnLobby">Lobby</button>
+        <button type="button" id="btnScoreboard">Scores</button>
         <button type="button" class="gold" id="btnNewMatch">New Match</button>
+        <div class="menu-wrap">
+          <button type="button" id="btnDotMenu" aria-label="More options">⋮</button>
+          <div class="dot-menu" id="dotMenu">
+            <button type="button" class="menu-item" id="menuSound"><span>🔊 Sound Effects</span><span id="menuSoundState">ON</span></button>
+            <button type="button" class="menu-item" id="menuCopyCode"><span>📋 Copy Room Code</span><span>›</span></button>
+            <button type="button" class="menu-item" id="menuBalance"><span>⚖️ Balance Teams (Host)</span><span>›</span></button>
+            <button type="button" class="menu-item" id="menuRedeal"><span>🃏 Redeal Round (Host)</span><span>›</span></button>
+            <div class="menu-sep"></div>
+            <button type="button" class="menu-item" id="menuRequestCancel" style="color:#fda4af;"><span>🛑 Request Cancel Match</span><span>›</span></button>
+            <button type="button" class="menu-item" id="menuCancelMatch" style="color:#fb7185;"><span>✖ Cancel Match (Host)</span><span>›</span></button>
+            <button type="button" class="menu-item" id="menuLeaveRoom"><span>🚪 Leave to Mode Hub</span><span>›</span></button>
+          </div>
+        </div>
       </div>
     </header>
+
+    <div class="cancel-req-banner" id="cancelReqBanner">
+      <div style="font-weight:800;font-size:0.84rem;color:#fda4af;" id="cancelReqText">Player requested to cancel match</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="danger" id="btnApproveCancel">Approve Cancel</button>
+        <button type="button" id="btnDeclineCancel">Decline</button>
+      </div>
+    </div>
 
     <main class="table-wrap">
       <div class="felt">
@@ -318,8 +368,8 @@
         <div class="trick-zone" id="trickZone"></div>
         <div class="deal-layer" id="dealLayer">
           <div class="deal-skip-bar">
-            <span id="dealStatusText" style="font-size:0.82rem;color:var(--gold);font-weight:700;">Dealing cards...</span>
-            <button type="button" class="gold" id="btnSkipDeal">Skip Animation ⏭</button>
+            <span id="dealStatusText" style="font-size:0.82rem;color:var(--gold);font-weight:700;">Dealing (5s) — Tap anywhere to skip</span>
+            <button type="button" class="gold" id="btnSkipDeal">Skip ⏭</button>
           </div>
         </div>
       </div>
@@ -353,17 +403,17 @@
         <button type="button" class="mode-card" id="modePlayAI">
           <div class="mode-icon">🤖</div>
           <div class="mode-title">1. Play with AI</div>
-          <div class="mode-desc">Simultaneous 30s calling & 10s auto-AI card turns vs Medium AI bots.</div>
+          <div class="mode-desc">Medium-Higher AI bots, 5s 1-tap skippable deal, 30s calling & 10s card turns.</div>
         </button>
         <button type="button" class="mode-card" id="modeCreateFriend">
           <div class="mode-icon">👑</div>
           <div class="mode-title">2. Create Friend Match</div>
-          <div class="mode-desc">Host a private room, edit names, assign Team A / Team B, and share code.</div>
+          <div class="mode-desc">Host a room, manage teams, kick players, or cancel anytime from ⋮ menu.</div>
         </button>
         <button type="button" class="mode-card" id="modeJoinFriend">
           <div class="mode-icon">🌐</div>
           <div class="mode-title">3. Join Friend Match</div>
-          <div class="mode-desc">Choose Local Network (same Wi-Fi/browser tab) or Join with Room Code.</div>
+          <div class="mode-desc">Join via Local Network scan or Room Code, and request cancel from ⋮ menu.</div>
         </button>
       </div>
     </div>
@@ -379,14 +429,14 @@
         <div class="mode-card" style="cursor:default;">
           <div class="mode-icon">📡</div>
           <div class="mode-title">Join with Local Network</div>
-          <div class="mode-desc">Discovers active rooms on your local network / same-origin tabs automatically.</div>
+          <div class="mode-desc">Discovers active rooms on your local network / same-origin tabs.</div>
           <div id="lanRoomsList" style="margin-top:8px;"></div>
           <button type="button" id="btnRefreshLan">Refresh Local Scan</button>
         </div>
         <div class="mode-card" style="cursor:default;">
           <div class="mode-icon">🔑</div>
           <div class="mode-title">Join with Code</div>
-          <div class="mode-desc">Enter the 6-character Firebase room code shared by your host.</div>
+          <div class="mode-desc">Enter the 6-character room code shared by your host.</div>
           <div class="row" style="margin-top:8px;">
             <input id="joinCodeInput" placeholder="e.g. PHI53L" maxlength="6" style="text-transform:uppercase;flex:1;" />
             <button type="button" class="gold" id="btnConfirmJoinCode">Join Room</button>
@@ -418,7 +468,7 @@
       </div>
       <div class="lobby-grid" id="lobbyGrid"></div>
       <div class="row" style="margin-top:16px;justify-content:space-between;">
-        <span style="font-size:0.78rem;color:var(--muted);" id="hostHint">Host controls teams and starts the match.</span>
+        <span style="font-size:0.78rem;color:var(--muted);" id="hostHint">Host controls teams, kicks, and starts.</span>
         <button type="button" class="gold" id="btnStartGame">▶ Start / Deal Round</button>
       </div>
     </div>
@@ -463,8 +513,8 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const SESSION_KEY = "cb_royal_session_v6";
-    const LOCAL_STATE_KEY = "cb_royal_local_state_v6";
+    const SESSION_KEY = "cb_royal_session_v7";
+    const LOCAL_STATE_KEY = "cb_royal_local_state_v7";
 
     const SUITS = ["S", "H", "D", "C"];
     const SUIT_SYMBOLS = { S: "♠", H: "♥", D: "♦", C: "♣" };
@@ -475,6 +525,7 @@
     const TARGET_POINTS = 25;
     const CALL_SECONDS = 30;
     const PLAY_SECONDS = 10;
+    const DEAL_SECONDS = 5;
 
     function detectDevice() {
       const isMobile = window.matchMedia("(max-width: 768px)").matches || window.matchMedia("(pointer: coarse)").matches;
@@ -488,11 +539,9 @@
     try {
       const app = initializeApp(firebaseConfig);
       db = getDatabase(app);
-    } catch (e) {
-      console.error("Firebase init error:", e);
-    }
+    } catch (e) { console.error("Firebase init error:", e); }
 
-    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v6") : null;
+    const lanChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("cb_royal_lan_v7") : null;
     const discoveredLanRooms = new Map();
     if (lanChannel) {
       lanChannel.onmessage = (ev) => {
@@ -528,10 +577,10 @@
     function createDefaultPlayers() {
       const names = pickRandomNames(4);
       return [
-        { id: "p0", name: names[0], isBot: false, team: "A", hand: [], call: -1, tricks: 0, totalScore: 0 },
-        { id: "p1", name: `Bot ${names[1]}`, isBot: true, team: "B", hand: [], call: -1, tricks: 0, totalScore: 0 },
-        { id: "p2", name: `Bot ${names[2]}`, isBot: true, team: "A", hand: [], call: -1, tricks: 0, totalScore: 0 },
-        { id: "p3", name: `Bot ${names[3]}`, isBot: true, team: "B", hand: [], call: -1, tricks: 0, totalScore: 0 }
+        { id: "p0", name: names[0], isBot: false, kicked: false, team: "A", hand: [], call: -1, tricks: 0, totalScore: 0 },
+        { id: "p1", name: `Bot ${names[1]}`, isBot: true, kicked: false, team: "B", hand: [], call: -1, tricks: 0, totalScore: 0 },
+        { id: "p2", name: `Bot ${names[2]}`, isBot: true, kicked: false, team: "A", hand: [], call: -1, tricks: 0, totalScore: 0 },
+        { id: "p3", name: `Bot ${names[3]}`, isBot: true, kicked: false, team: "B", hand: [], call: -1, tricks: 0, totalScore: 0 }
       ];
     }
 
@@ -540,6 +589,7 @@
       targetPoints: TARGET_POINTS,
       nilRuleEnabled: true,
       phase: "hub",
+      cancelRequest: null, // { bySeat, byName, at }
       round: 1,
       currentTurn: 0,
       leadPlayer: 0,
@@ -572,48 +622,54 @@
       renderAll();
     }
 
+    // 5-second dealing animation — 1 tap anywhere skips
     function playDealAnimation(roundNum) {
       stopDealAnimation();
       isDealingAnim = true;
       const layer = $("dealLayer");
-      $("dealStatusText").textContent = `Dealing Round ${roundNum}...`;
+      $("dealStatusText").textContent = `Dealing Round ${roundNum} (5s) — Tap anywhere to skip`;
       layer.classList.add("open");
 
       const targets = [
-        "translate(0px, 210px) scale(0.75)",
-        "translate(-260px, 0px) scale(0.75)",
-        "translate(0px, -210px) scale(0.75)",
-        "translate(260px, 0px) scale(0.75)"
+        "translate(0px, 215px) scale(0.75)",
+        "translate(-270px, 0px) scale(0.75)",
+        "translate(0px, -215px) scale(0.75)",
+        "translate(270px, 0px) scale(0.75)"
       ];
 
-      for (let i = 0; i < 16; i++) {
-        const seat = i % 4;
-        const pos = relPos(seat);
+      const totalCards = 28;
+      const stepMs = (DEAL_SECONDS * 1000) / totalCards;
+      for (let i = 0; i < totalCards; i++) {
+        const pos = relPos(i % 4);
         const t1 = setTimeout(() => {
           if (!isDealingAnim) return;
           const card = document.createElement("div");
           card.className = "deal-card-back";
-          card.style.transform = "translate(0,0) scale(0.9)";
+          card.style.transform = "translate(0,0) scale(0.92)";
           card.style.opacity = "1";
           layer.appendChild(card);
-          playTone(360 + (i % 4) * 45, 0.04, "sine");
+          playTone(340 + (i % 4) * 50, 0.04, "sine");
           requestAnimationFrame(() => {
             card.style.transform = targets[pos];
             card.style.opacity = "0";
           });
-          const t2 = setTimeout(() => card.remove(), 380);
+          const t2 = setTimeout(() => card.remove(), 440);
           dealTimers.push(t2);
-        }, i * 65);
+        }, i * stepMs);
         dealTimers.push(t1);
       }
 
-      const doneTimer = setTimeout(() => stopDealAnimation(), 1450);
-      dealTimers.push(doneTimer);
+      dealTimers.push(setTimeout(() => stopDealAnimation(), DEAL_SECONDS * 1000 + 200));
     }
 
-    $("btnSkipDeal").addEventListener("click", () => {
+    $("dealLayer").addEventListener("click", () => {
       stopDealAnimation();
-      showToast("Deal animation skipped");
+      showToast("Deal skipped");
+    });
+    $("btnSkipDeal").addEventListener("click", (e) => {
+      e.stopPropagation();
+      stopDealAnimation();
+      showToast("Deal skipped");
     });
 
     function saveSession(mode = "hub") {
@@ -644,8 +700,7 @@
     function launchConfetti() {
       const canvas = $("confettiCanvas");
       const ctx = canvas.getContext("2d");
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
       canvas.classList.add("open");
       const colors = ["#f5d37b", "#fff1bd", "#10b981", "#3b82f6", "#f43f5e"];
       const pieces = Array.from({ length: 120 }, () => ({
@@ -701,7 +756,6 @@
     }
 
     function rankLabel(r) { return RANK_LABELS[r] || String(r); }
-
     function createDeck() {
       const deck = [];
       for (const s of SUITS) for (const r of RANKS) deck.push({ suit: s, rank: r });
@@ -711,7 +765,6 @@
       }
       return deck;
     }
-
     function sortHand(hand) {
       return [...(hand || [])].sort((a, b) => {
         const si = SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
@@ -729,6 +782,7 @@
           id: rp.id || `p${idx}`,
           name: rp.name || (idx === 0 ? RANDOM_NAMES[0] : `Bot ${RANDOM_NAMES[idx]}`),
           isBot: rp.isBot !== undefined ? Boolean(rp.isBot) : idx !== 0,
+          kicked: Boolean(rp.kicked),
           team: rp.team === "B" ? "B" : "A",
           hand: handArr,
           call: Number.isNaN(callVal) ? -1 : callVal,
@@ -741,6 +795,7 @@
         targetPoints: Number(raw.targetPoints || TARGET_POINTS),
         nilRuleEnabled: raw.nilRuleEnabled !== false,
         phase: raw.phase || "lobby",
+        cancelRequest: raw.cancelRequest || null,
         round: Number(raw.round || 1),
         currentTurn: Number(raw.currentTurn || 0),
         leadPlayer: Number(raw.leadPlayer || 0),
@@ -785,9 +840,7 @@
       if (!isHost || biddingFinalizeGuard) return;
       biddingFinalizeGuard = true;
       try {
-        state.players.forEach((p) => {
-          if (p.call < 0) p.call = chooseMediumBotCall(p.hand);
-        });
+        state.players.forEach((p) => { if (p.call < 0) p.call = chooseMediumHighBotCall(p.hand); });
         state.phase = "playing";
         state.trickCards = [];
         state.trickInProgress = false;
@@ -830,12 +883,11 @@
             if (cur) {
               clearInterval(turnInterval);
               showToast(`10s up! Auto-AI played for ${cur.name}`);
-              handlePlayCard(curIdx, chooseMediumBotCard(curIdx));
+              handlePlayCard(curIdx, chooseMediumHighBotCard(curIdx));
             }
           }
         }
       };
-
       tick();
       turnInterval = setInterval(tick, 100);
     }
@@ -846,6 +898,16 @@
       $("syncPill").textContent = roomCode ? `Room: ${roomCode}` : (state.phase === "hub" ? "Mode Hub" : "AI / Local");
       $("syncPill").className = roomCode ? "pill sync-live" : "pill";
       $("nilToggle").checked = Boolean(state.nilRuleEnabled);
+      $("menuRequestCancel").disabled = isHost || !roomCode;
+      $("menuCancelMatch").disabled = !isHost;
+
+      const reqBanner = $("cancelReqBanner");
+      if (isHost && state.cancelRequest) {
+        $("cancelReqText").textContent = `${state.cancelRequest.byName} requested to cancel the match.`;
+        reqBanner.classList.add("open");
+      } else {
+        reqBanner.classList.remove("open");
+      }
 
       state.players.forEach((p, idx) => {
         const pos = relPos(idx);
@@ -887,9 +949,11 @@
         el.tabIndex = 0;
         const mid = (n - 1) / 2;
         const offset = i - mid;
-        const angle = offset * (isMobile ? 2.0 : 2.3);
-        const spread = Math.min(isMobile ? 32 : 58, (isMobile ? 350 : 720) / Math.max(n, 1));
-        const baseTransform = `translateX(${offset * spread}px) translateY(${Math.abs(offset) * 2.0}px) rotate(${angle}deg)`;
+        const ratio = n > 1 ? i / (n - 1) : 0.5; // 0 (left small) -> 1 (right larger)
+        const gradScale = isMobile ? (0.86 + ratio * 0.24) : (0.82 + ratio * 0.34);
+        const angle = offset * (isMobile ? 1.8 : 2.1);
+        const spread = Math.min(isMobile ? 31 : 58, (isMobile ? 350 : 740) / Math.max(n, 1));
+        const baseTransform = `translateX(${offset * spread}px) translateY(${Math.abs(offset) * 1.8}px) rotate(${angle}deg) scale(${gradScale.toFixed(3)})`;
         el.style.setProperty("--fan-transform", baseTransform);
         el.style.transform = baseTransform;
         el.style.zIndex = String(i + 1);
@@ -937,17 +1001,21 @@
       $("lobbyTeamACount").textContent = `${aCount} Players`;
       $("lobbyTeamBCount").textContent = `${bCount} Players`;
       $("btnStartGame").disabled = !isHost;
-      $("hostHint").textContent = isHost ? "Host: edit names, assign Team A/B, and start." : "Waiting for Host to start.";
+      $("hostHint").textContent = isHost ? "Host: edit names, assign Team A/B, kick guests, and start." : "Waiting for Host to start.";
 
       const grid = $("lobbyGrid");
       grid.innerHTML = "";
       state.players.forEach((p, idx) => {
         const card = document.createElement("div");
         card.className = "lobby-card";
+        const canKick = isHost && idx !== mySeat && !p.isBot;
         card.innerHTML = `
           <div class="lobby-card-top">
             <span>Seat ${idx + 1} • ${SEAT_LABELS[idx]} ${idx === mySeat ? "(You)" : ""}</span>
-            <span>${p.isBot ? "🤖 Medium AI" : "👤 Human"}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span>${p.isBot ? "🤖 Med-High AI" : "👤 Human"}</span>
+              ${canKick ? `<button type="button" class="danger" data-kick="${idx}" style="padding:3px 8px;font-size:0.7rem;">Kick</button>` : ""}
+            </div>
           </div>
           <div class="lobby-name-row">
             <input type="text" value="${p.name}" maxlength="18" />
@@ -955,18 +1023,26 @@
           </div>
         `;
         const input = card.querySelector("input");
-        const btn = card.querySelector("button");
+        const teamBtn = card.querySelector(".lobby-name-row button");
         input.disabled = !isHost && idx !== mySeat;
         input.addEventListener("change", () => {
           p.name = input.value.trim() || `Player ${idx + 1}`;
           if (idx === mySeat) $("hubNameInput").value = p.name;
           syncState();
         });
-        btn.disabled = !isHost;
-        btn.addEventListener("click", () => {
-          p.team = p.team === "A" ? "B" : "A";
-          syncState();
-        });
+        teamBtn.disabled = !isHost;
+        teamBtn.addEventListener("click", () => { p.team = p.team === "A" ? "B" : "A"; syncState(); });
+        const kickBtn = card.querySelector("button[data-kick]");
+        if (kickBtn) {
+          kickBtn.addEventListener("click", () => {
+            const target = state.players[idx];
+            target.kicked = true;
+            target.isBot = true;
+            target.name = `Bot ${pickRandomNames(1)[0]}`;
+            showToast(`Kicked ${SEAT_LABELS[idx]} player`);
+            syncState();
+          });
+        }
         grid.appendChild(card);
       });
     }
@@ -1006,9 +1082,7 @@
           <button type="button" class="gold" data-lan-code="${r.code}">Join</button>
         </div>
       `).join("");
-      wrap.querySelectorAll("button[data-lan-code]").forEach((b) => {
-        b.addEventListener("click", () => joinRoomByCode(b.dataset.lanCode));
-      });
+      wrap.querySelectorAll("button[data-lan-code]").forEach((b) => b.addEventListener("click", () => joinRoomByCode(b.dataset.lanCode)));
     }
 
     function dealRound() {
@@ -1022,6 +1096,7 @@
       state.trickCards = [];
       state.trickInProgress = false;
       flyingTrickWinner = null;
+      state.cancelRequest = null;
       state.phase = "bidding";
       state.leadPlayer = (state.round - 1) % 4;
       state.currentTurn = state.leadPlayer;
@@ -1033,17 +1108,20 @@
       maybeBotAct();
     }
 
-    function chooseMediumBotCall(hand) {
+    // Medium-Higher AI Call
+    function chooseMediumHighBotCall(hand) {
       let score = 0;
+      const suitCounts = { S: 0, H: 0, D: 0, C: 0 };
       for (const c of hand || []) {
-        if (c.suit === "S") score += c.rank >= 12 ? 1.15 : (c.rank >= 10 ? 0.65 : 0.25);
-        else if (c.rank === 14) score += 0.95;
-        else if (c.rank === 13) score += 0.6;
-        else if (c.rank === 12) score += 0.25;
+        suitCounts[c.suit] += 1;
+        if (c.suit === "S") score += c.rank === 14 ? 1.35 : c.rank === 13 ? 1.1 : c.rank >= 11 ? 0.8 : 0.35;
+        else if (c.rank === 14) score += 1.0;
+        else if (c.rank === 13) score += 0.68;
+        else if (c.rank === 12) score += 0.32;
       }
-      const bid = Math.max(1, Math.min(7, Math.round(score)));
-      const spadeCount = (hand || []).filter((c) => c.suit === "S").length;
-      if (state.nilRuleEnabled && spadeCount <= 1 && (hand || []).every((c) => c.rank <= 9) && Math.random() < 0.22) return 0;
+      for (const s of ["H", "D", "C"]) if (suitCounts[s] === 0) score += 0.9;
+      const bid = Math.max(1, Math.min(8, Math.round(score)));
+      if (state.nilRuleEnabled && suitCounts.S === 0 && (hand || []).every((c) => c.rank <= 8) && Math.random() < 0.25) return 0;
       return bid;
     }
 
@@ -1052,10 +1130,7 @@
       if (!p || p.call >= 0) return;
       p.call = Number(callVal);
       playTone(580, 0.07);
-      if (state.players.every((pl) => pl.call >= 0) && isHost) {
-        finalizeSimultaneousCalls();
-        return;
-      }
+      if (state.players.every((pl) => pl.call >= 0) && isHost) { finalizeSimultaneousCalls(); return; }
       syncState();
     }
 
@@ -1065,21 +1140,34 @@
       return card.rank;
     }
 
-    function chooseMediumBotCard(seatIdx) {
+    // Medium-Higher AI Card Play
+    function chooseMediumHighBotCard(seatIdx) {
       const p = state.players[seatIdx];
       const playable = (p.hand || []).filter((c) => isCardPlayable(seatIdx, c));
       if (!playable.length) return p.hand[0];
       const leadSuit = state.trickCards[0]?.card.suit;
       const asc = [...playable].sort((a, b) => a.rank - b.rank);
       const desc = [...playable].sort((a, b) => b.rank - a.rank);
-      if (p.call === 0 || p.tricks >= p.call) return asc[0];
-      if (state.trickCards.length > 0) {
-        let best = state.trickCards[0];
-        for (const tc of state.trickCards) if (cardPower(tc.card, leadSuit) > cardPower(best.card, leadSuit)) best = tc;
-        const partner = (seatIdx + 2) % 4;
-        if (best.seat === partner && state.players[partner].tricks < state.players[partner].call) return asc[0];
+      const partner = (seatIdx + 2) % 4;
+
+      if (p.call === 0 || p.tricks >= p.call) {
+        const nonSpade = asc.filter((c) => c.suit !== "S");
+        return nonSpade[0] || asc[0];
       }
-      return desc[0];
+
+      if (!state.trickCards.length) {
+        const nonSpadeHigh = desc.filter((c) => c.suit !== "S" && c.rank >= 13);
+        return nonSpadeHigh[0] || asc[0];
+      }
+
+      let best = state.trickCards[0];
+      for (const tc of state.trickCards) if (cardPower(tc.card, leadSuit) > cardPower(best.card, leadSuit)) best = tc;
+      if (best.seat === partner && state.players[partner].tricks < state.players[partner].call) return asc[0];
+
+      const bestPower = cardPower(best.card, leadSuit);
+      const winners = playable.filter((c) => cardPower(c, leadSuit) > bestPower).sort((a, b) => cardPower(a, leadSuit) - cardPower(b, leadSuit));
+      if (winners.length) return winners[0];
+      return asc[0];
     }
 
     function handlePlayCard(seatIdx, card) {
@@ -1123,14 +1211,9 @@
         state.currentTurn = winner.seat;
         state.turnDeadline = Date.now() + PLAY_SECONDS * 1000;
 
-        if (!state.players.some((p) => (p.hand || []).length > 0)) {
-          finishRound();
-        } else {
-          syncState();
-          startTurnTimerFromDeadline(state.turnDeadline);
-          maybeBotAct();
-        }
-      }, 540);
+        if (!state.players.some((p) => (p.hand || []).length > 0)) finishRound();
+        else { syncState(); startTurnTimerFromDeadline(state.turnDeadline); maybeBotAct(); }
+      }, 560);
     }
 
     function finishRound() {
@@ -1152,9 +1235,7 @@
         state.round += 1;
         state.phase = "round_end";
         syncState();
-        roundAdvanceTimer = setTimeout(() => {
-          if (state.phase === "round_end" && isHost) dealRound();
-        }, 1250);
+        roundAdvanceTimer = setTimeout(() => { if (state.phase === "round_end" && isHost) dealRound(); }, 1250);
       }
     }
 
@@ -1180,9 +1261,7 @@
         const botsToCall = state.players.filter((p) => p.isBot && p.call < 0);
         if (!botsToCall.length) return;
         botActTimer = setTimeout(() => {
-          state.players.forEach((p) => {
-            if (p.isBot && p.call < 0) p.call = chooseMediumBotCall(p.hand);
-          });
+          state.players.forEach((p) => { if (p.isBot && p.call < 0) p.call = chooseMediumHighBotCall(p.hand); });
           if (state.players.every((pl) => pl.call >= 0)) finalizeSimultaneousCalls();
           else syncState();
         }, 900);
@@ -1191,8 +1270,8 @@
       const cur = state.players[state.currentTurn];
       if (!cur || !cur.isBot) return;
       botActTimer = setTimeout(() => {
-        if (state.phase === "playing") handlePlayCard(state.currentTurn, chooseMediumBotCard(state.currentTurn));
-      }, 520);
+        if (state.phase === "playing") handlePlayCard(state.currentTurn, chooseMediumHighBotCard(state.currentTurn));
+      }, 500);
     }
 
     function flushSync() {
@@ -1201,24 +1280,27 @@
       pendingSync = false;
       const payload = JSON.parse(JSON.stringify(state));
       set(ref(db, `rooms/${roomCode}`), payload)
-        .catch((err) => {
-          console.error("RTDB set failed:", err);
-          showToast(`Sync error: ${err?.code || "PERMISSION_DENIED"}`);
-        })
-        .finally(() => {
-          isSyncing = false;
-          if (pendingSync) flushSync();
-        });
+        .catch((err) => { console.error("RTDB set failed:", err); showToast(`Sync error: ${err?.code || "PERMISSION_DENIED"}`); })
+        .finally(() => { isSyncing = false; if (pendingSync) flushSync(); });
     }
 
     function syncState() {
       state.updatedAt = Date.now();
       renderAll();
       saveSession(roomCode ? "room" : (state.phase === "hub" ? "hub" : "ai"));
-      if (roomCode && db) {
-        if (isSyncing) pendingSync = true;
-        else flushSync();
-      }
+      if (roomCode && db) { if (isSyncing) pendingSync = true; else flushSync(); }
+    }
+
+    function leaveToHub(msg = "Returned to Mode Hub") {
+      clearAllTimers();
+      stopDealAnimation();
+      clearSession();
+      if (unsubscribeRoom) unsubscribeRoom();
+      roomCode = null;
+      state.phase = "hub";
+      openModal("modeHubModal");
+      renderAll();
+      showToast(msg);
     }
 
     function subscribeRoom(code) {
@@ -1232,6 +1314,15 @@
         const roundChanged = incoming.round !== state.round && incoming.phase === "bidding";
         state = incoming;
         saveSession("room");
+
+        if (!isHost && state.players[mySeat]?.kicked) {
+          leaveToHub("You were kicked by the Host.");
+          return;
+        }
+        if (state.phase === "cancelled") {
+          leaveToHub("Match was cancelled by the Host.");
+          return;
+        }
         if (state.phase === "playing" || state.phase === "bidding") openModal(null);
         else if (state.phase === "lobby") openModal("lobbyModal");
         else if (state.phase === "game_over") openWinnerModal();
@@ -1239,11 +1330,8 @@
         startTurnTimerFromDeadline(state.turnDeadline);
         renderAll();
         if (isHost && !state.trickInProgress) {
-          if (state.phase === "bidding" && state.players.every((pl) => pl.call >= 0)) {
-            finalizeSimultaneousCalls();
-          } else {
-            maybeBotAct();
-          }
+          if (state.phase === "bidding" && state.players.every((pl) => pl.call >= 0)) finalizeSimultaneousCalls();
+          else maybeBotAct();
         }
       });
     }
@@ -1267,6 +1355,7 @@
         const chosenName = $("hubNameInput").value.trim() || saved?.playerName || `Player ${mySeat + 1}`;
         remote.players[mySeat].name = chosenName;
         remote.players[mySeat].isBot = false;
+        remote.players[mySeat].kicked = false;
         remote.updatedAt = Date.now();
         roomCode = clean;
         await set(ref(db, `rooms/${clean}`), remote);
@@ -1276,24 +1365,66 @@
         if (remote.phase === "playing" || remote.phase === "bidding") openModal(null);
         else openModal("lobbyModal");
         showToast(`Joined ${clean}!`);
-      } catch (e) {
-        console.error(e);
-        showToast("Join failed — check Firebase Rules");
-      }
+      } catch (e) { console.error(e); showToast("Join failed — check Firebase Rules"); }
     }
 
+    // 3-dot Menu interactions
+    $("btnDotMenu").addEventListener("click", (e) => { e.stopPropagation(); $("dotMenu").classList.toggle("open"); });
+    document.addEventListener("click", () => $("dotMenu").classList.remove("open"));
+    $("menuSound").addEventListener("click", () => {
+      soundOn = !soundOn;
+      $("menuSoundState").textContent = soundOn ? "ON" : "OFF";
+      showToast(`Sound ${soundOn ? "ON" : "OFF"}`);
+    });
+    $("menuCopyCode").addEventListener("click", () => {
+      if (!roomCode) return showToast("No active room code");
+      navigator.clipboard?.writeText(roomCode);
+      showToast(`Copied: ${roomCode}`);
+    });
+    $("menuBalance").addEventListener("click", () => {
+      if (!isHost) return showToast("Only host can balance teams");
+      state.players[0].team = "A"; state.players[1].team = "B"; state.players[2].team = "A"; state.players[3].team = "B";
+      syncState();
+    });
+    $("menuRedeal").addEventListener("click", () => {
+      if (!isHost) return showToast("Only host can redeal");
+      openModal(null); dealRound();
+    });
+    $("menuRequestCancel").addEventListener("click", () => {
+      if (isHost || !roomCode) return;
+      state.cancelRequest = { bySeat: mySeat, byName: state.players[mySeat]?.name || "Guest", at: Date.now() };
+      syncState();
+      showToast("Cancel request sent to Host");
+    });
+    $("menuCancelMatch").addEventListener("click", () => {
+      if (!isHost) return showToast("Only host can cancel");
+      state.phase = "cancelled";
+      state.cancelRequest = null;
+      syncState();
+      leaveToHub("Match cancelled by Host");
+    });
+    $("menuLeaveRoom").addEventListener("click", () => leaveToHub());
+
+    $("btnApproveCancel").addEventListener("click", () => {
+      if (!isHost) return;
+      state.phase = "cancelled";
+      state.cancelRequest = null;
+      syncState();
+      leaveToHub("Match cancelled (approved)");
+    });
+    $("btnDeclineCancel").addEventListener("click", () => {
+      if (!isHost) return;
+      state.cancelRequest = null;
+      syncState();
+      showToast("Cancel request declined");
+    });
+
     $("hubNameInput").value = state.players[0].name;
-    setInterval(() => {
-      if (roomCode && isHost && lanChannel) {
-        lanChannel.postMessage({ type: "announce", code: roomCode, hostName: state.players[0].name });
-      }
-    }, 3000);
+    setInterval(() => { if (roomCode && isHost && lanChannel) lanChannel.postMessage({ type: "announce", code: roomCode, hostName: state.players[0].name }); }, 3000);
 
     $("btnHubRandomName").addEventListener("click", () => {
       const n = pickRandomNames(1)[0];
-      $("hubNameInput").value = n;
-      state.players[mySeat].name = n;
-      renderAll();
+      $("hubNameInput").value = n; state.players[mySeat].name = n; renderAll();
     });
 
     $("modePlayAI").addEventListener("click", () => {
@@ -1301,10 +1432,9 @@
       roomCode = null; isHost = true; mySeat = 0;
       state.players[0].name = $("hubNameInput").value.trim() || state.players[0].name;
       state.round = 1; state.roundsHistory = [];
-      state.players.forEach((p) => { p.totalScore = 0; p.tricks = 0; p.call = -1; });
+      state.players.forEach((p) => { p.totalScore = 0; p.tricks = 0; p.call = -1; p.kicked = false; });
       $("roomStatusText").textContent = "Room: Solo AI";
-      openModal(null);
-      dealRound();
+      openModal(null); dealRound();
     });
 
     $("modeCreateFriend").addEventListener("click", async () => {
@@ -1312,18 +1442,12 @@
       isHost = true; mySeat = 0;
       state.hostId = "host-" + Math.random().toString(36).slice(2, 8);
       state.players[0].name = $("hubNameInput").value.trim() || state.players[0].name;
-      state.players[0].isBot = false;
-      state.phase = "lobby";
-      state.updatedAt = Date.now();
+      state.players[0].isBot = false; state.players[0].kicked = false;
+      state.phase = "lobby"; state.cancelRequest = null; state.updatedAt = Date.now();
       roomCode = code;
       if (db) {
-        try {
-          await set(ref(db, `rooms/${code}`), state);
-          subscribeRoom(code);
-        } catch (e) {
-          console.error(e);
-          showToast("Room sync error — check Firebase Rules");
-        }
+        try { await set(ref(db, `rooms/${code}`), state); subscribeRoom(code); }
+        catch (e) { console.error(e); showToast("Room sync error — check Firebase Rules"); }
       }
       saveSession("room");
       $("roomStatusText").textContent = `Room: ${code} (Host)`;
@@ -1331,20 +1455,11 @@
       showToast(`Room ${code} created!`);
     });
 
-    $("modeJoinFriend").addEventListener("click", () => {
-      renderLanRooms();
-      openModal("joinChoiceModal");
-    });
-
+    $("modeJoinFriend").addEventListener("click", () => { renderLanRooms(); openModal("joinChoiceModal"); });
     $("btnBackToModes").addEventListener("click", () => openModal("modeHubModal"));
     $("btnRefreshLan").addEventListener("click", renderLanRooms);
     $("btnConfirmJoinCode").addEventListener("click", () => joinRoomByCode($("joinCodeInput").value));
 
-    $("btnModes").addEventListener("click", () => {
-      clearAllTimers(); clearSession();
-      if (unsubscribeRoom) unsubscribeRoom();
-      roomCode = null; openModal("modeHubModal");
-    });
     $("btnLobbyModes").addEventListener("click", () => openModal("modeHubModal"));
     $("btnWinnerModes").addEventListener("click", () => openModal("modeHubModal"));
     $("btnLobby").addEventListener("click", () => openModal("lobbyModal"));
@@ -1353,51 +1468,27 @@
 
     $("btnCopyCode").addEventListener("click", () => {
       if (!roomCode) return showToast("No active room code");
-      navigator.clipboard?.writeText(roomCode);
-      showToast(`Copied code: ${roomCode}`);
+      navigator.clipboard?.writeText(roomCode); showToast(`Copied code: ${roomCode}`);
     });
-
     $("btnRandomizeAll").addEventListener("click", () => {
       const names = pickRandomNames(4);
-      state.players[0].name = names[0];
-      state.players[1].name = `Bot ${names[1]}`;
-      state.players[2].name = `Bot ${names[2]}`;
-      state.players[3].name = `Bot ${names[3]}`;
-      $("hubNameInput").value = names[0];
-      syncState();
+      state.players[0].name = names[0]; state.players[1].name = `Bot ${names[1]}`;
+      state.players[2].name = `Bot ${names[2]}`; state.players[3].name = `Bot ${names[3]}`;
+      $("hubNameInput").value = names[0]; syncState();
     });
-
     $("btnBalanceTeams").addEventListener("click", () => {
       if (!isHost) return showToast("Only host can balance teams");
-      state.players[0].team = "A"; state.players[1].team = "B";
-      state.players[2].team = "A"; state.players[3].team = "B";
-      syncState();
+      state.players[0].team = "A"; state.players[1].team = "B"; state.players[2].team = "A"; state.players[3].team = "B"; syncState();
     });
-
-    $("nilToggle").addEventListener("change", (e) => {
-      state.nilRuleEnabled = e.target.checked;
-      syncState();
-    });
-
-    $("btnStartGame").addEventListener("click", () => {
-      if (!isHost) return showToast("Only host can start");
-      openModal(null);
-      dealRound();
-    });
-
-    $("btnSound").addEventListener("click", () => {
-      soundOn = !soundOn;
-      $("btnSound").textContent = `SFX: ${soundOn ? "ON" : "OFF"}`;
-    });
+    $("nilToggle").addEventListener("change", (e) => { state.nilRuleEnabled = e.target.checked; syncState(); });
+    $("btnStartGame").addEventListener("click", () => { if (!isHost) return showToast("Only host can start"); openModal(null); dealRound(); });
 
     function resetMatch() {
       if (!isHost) return showToast("Only host can restart");
       state.round = 1; state.roundsHistory = [];
       state.players.forEach((p) => { p.totalScore = 0; p.tricks = 0; p.call = -1; });
-      openModal(null);
-      dealRound();
+      openModal(null); dealRound();
     }
-
     $("btnNewMatch").addEventListener("click", resetMatch);
     $("btnPlayAgain").addEventListener("click", resetMatch);
 
@@ -1408,20 +1499,14 @@
           roomCode = saved.roomCode; mySeat = Number(saved.mySeat || 0); isHost = Boolean(saved.isHost);
           $("hubNameInput").value = saved.playerName || state.players[0].name;
           $("roomStatusText").textContent = `Room: ${roomCode} (${isHost ? "Host" : `Seat ${mySeat + 1}`})`;
-          subscribeRoom(roomCode);
-          showToast(`Resumed Room ${roomCode}`);
-          return;
+          subscribeRoom(roomCode); showToast(`Resumed Room ${roomCode}`); return;
         }
         const localSaved = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "null");
         if (localSaved?.state && localSaved.state.phase !== "hub") {
-          state = normalizeState(localSaved.state);
-          mySeat = Number(localSaved.mySeat || 0); isHost = Boolean(localSaved.isHost);
+          state = normalizeState(localSaved.state); mySeat = Number(localSaved.mySeat || 0); isHost = Boolean(localSaved.isHost);
           if (state.phase === "playing" || state.phase === "bidding") openModal(null);
           else if (state.phase === "lobby") openModal("lobbyModal");
-          startTurnTimerFromDeadline(state.turnDeadline);
-          renderAll();
-          showToast("Resumed local match");
-          return;
+          startTurnTimerFromDeadline(state.turnDeadline); renderAll(); showToast("Resumed local match"); return;
         }
       } catch {}
       renderAll();
